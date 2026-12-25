@@ -82,6 +82,7 @@ add_library(rah_core STATIC
   src/game/loc40.cpp
   src/game/loc41.cpp
   src/video/iv5mask.cpp
+  src/video/deblock.cpp
   src/formats/bmp.cpp
   src/formats/pe.cpp
   src/render/tccsprite.cpp
@@ -203,6 +204,7 @@ if(RAH_BUILD_TESTS)
     tests/test_audio.cpp
     tests/test_actor.cpp
     tests/test_iv5mask.cpp
+    tests/test_deblock.cpp
     tests/test_launcher.cpp
     tests/test_filters.cpp
   )

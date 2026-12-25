@@ -46,20 +46,21 @@ Pixelart ist es nicht. Daraus folgt:
   | Alt+F | Nächster Filter; mit Umschalt der vorige. Schaltet CRT aus. |
   | Alt+C | CRT: aus → Lottes → Geom |
   | Alt+D | Entbänderung an/aus |
+  | Alt+V | Videos glätten an/aus (nur Videos, VIDEO.md) |
   | Alt+I | Ganzzahlig skalieren / Fenster füllen (4:3) |
   | Alt+Enter | Vollbild |
   | Alt+O | Overlay „Bild“ mit allen Einstellungen. Esc schließt es. |
   | Tab (halten) | Hotspots der Szene anzeigen (HOTSPOTS.md) |
 
   Jede Änderung wird oben links 2,5 s lang eingeblendet und in `launcher.ini` gespeichert
-  (`Filter`, `Crt`, `Deband`, `IntegerScale`, `Fullscreen`). Das Spiel läuft dabei weiter.
+  (`Filter`, `Crt`, `Deband`, `SmoothVideo`, `IntegerScale`, `Fullscreen`). Das Spiel läuft dabei weiter.
   Ist das Overlay offen, bekommt es Maus und Tastatur, sobald ImGui sie beansprucht. Esc öffnet
   dann nicht das Spielmenü.
 - **Kein Konflikt mit dem Original:** Das Original belegt Esc und F1–F12 (MENU.md) sowie
   Ctrl+F-Tasten (CONTROLS.md). Alt+Buchstabe käme dort als `WM_SYSKEYDOWN` an, und das wertet
   es nicht aus.
 - **Schalter** (auch ohne Menü):
-  - `--filter <id>`, `--crt <off|lottes|geom>`, `--deband`, `--no-integer-scale`: Sie haben
+  - `--filter <id>`, `--crt <off|lottes|geom>`, `--deband`, `--smooth-video`, `--no-integer-scale`: Sie haben
     Vorrang vor `launcher.ini`.
   - `--renderer sdl` erzwingt den Weg ohne OpenGL.
   - `--shot <datei.bmp>` speichert am Ende das Fensterbild mit Filter.

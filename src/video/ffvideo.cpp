@@ -13,6 +13,7 @@ extern "C" {
 #include <map>
 
 #include "render/surface.hpp"
+#include "video/deblock.hpp"
 #include "video/iv5mask.hpp"
 
 namespace rah {
@@ -35,7 +36,8 @@ public:
         }
     }
 
-    bool open(Bytes data, std::string* error) {
+    bool open(Bytes data, std::string* error, const bool* smooth) {
+        smooth_ = smooth;
         auto fail = [&](const char* m) {
             if (error) *error = m;
             return false;
@@ -111,7 +113,13 @@ public:
         }
         if (!haveCur_) return Result::End;
         out.resize(static_cast<std::size_t>(width_) * static_cast<std::size_t>(height_));
-        for (std::size_t i = 0; i < out.size(); ++i) out[i] = pack565(cur_[3 * i], cur_[3 * i + 1], cur_[3 * i + 2]);
+        const std::vector<std::uint8_t>* src = &cur_;
+        if (smooth_ && *smooth_) {  // Kopie: cur_ wird bei Lücken noch einmal gezeigt
+            smoothed_ = cur_;
+            deblockVideo(smoothed_, width_, height_, codec_->codec_id == AV_CODEC_ID_CINEPAK ? 2 : 4);
+            src = &smoothed_;
+        }
+        for (std::size_t i = 0; i < out.size(); ++i) out[i] = pack565((*src)[3 * i], (*src)[3 * i + 1], (*src)[3 * i + 2]);
         nextPts_ += framePts_;
         return Result::Ok;
     }
@@ -217,6 +225,8 @@ private:
     std::int64_t lookPts_ = 0;    // pts des vorausgelesenen Bilds
     bool look_ = false, haveCur_ = false, eof_ = false, drained_ = false;
     std::vector<std::uint8_t> cur_, lookRgb_;  // RGB24: aktuelles und vorausgelesenes Bild
+    std::vector<std::uint8_t> smoothed_;
+    const bool* smooth_ = nullptr;
     bool indeo5_ = false;
     Indeo5Mask iv5_;
     std::map<std::int64_t, std::vector<std::uint8_t>> masks_;  // pts → Maske
@@ -224,9 +234,9 @@ private:
 
 }  // namespace
 
-std::unique_ptr<VideoDecoder> openFfmpegVideo(Bytes data, std::string* error) {
+std::unique_ptr<VideoDecoder> openFfmpegVideo(Bytes data, std::string* error, const bool* smooth) {
     auto v = std::make_unique<FfmpegVideo>();
-    if (!v->open(std::move(data), error)) return nullptr;
+    if (!v->open(std::move(data), error, smooth)) return nullptr;
     return v;
 }
 

@@ -127,6 +127,9 @@ bool displayControls(DisplaySettings& d, bool filtersAvailable, bool* fullscreen
     }
     changed |= ImGui::Checkbox("Entbänderung (16-Bit-Farbstufen glätten)", &d.deband);
     ImGui::EndDisabled();
+    changed |= ImGui::Checkbox("Videos glätten (Blockkanten)", &d.smoothVideo);
+    ImGui::SetItemTooltip("Port-Option: mildert die 4×4-Blöcke der stark komprimierten Videos.\n"
+                          "Wirkt nur auf Videos, ab dem nächsten Videobild. Aus = wie im Original.");
     if (ImGui::RadioButton("Ganzzahlig skalieren", d.integerScale)) {
         changed |= !d.integerScale;
         d.integerScale = true;
@@ -185,6 +188,9 @@ bool GameOverlay::handleEvent(const SDL_Event& ev) {
             } else if (k == SDLK_D) {
                 d.deband = !d.deband;
                 changed(std::string("Entbänderung ") + (d.deband ? "an" : "aus"));
+            } else if (k == SDLK_V) {
+                d.smoothVideo = !d.smoothVideo;
+                changed(std::string("Videos glätten ") + (d.smoothVideo ? "an" : "aus"));
             } else if (k == SDLK_I) {
                 d.integerScale = !d.integerScale;
                 changed(d.integerScale ? "Ganzzahlig skalieren" : "Fenster füllen (4:3)");
@@ -285,7 +291,7 @@ void GameOverlay::present(SDL_Surface** grab) {
             }
             ImGui::Separator();
             ImGui::TextDisabled("Alt+F Filter (Umschalt: zurück) · Alt+C CRT · Alt+D Entbänderung\n"
-                                "Alt+I Skalierung · Alt+Enter Vollbild · Esc/Alt+O schließen");
+                                "Alt+V Videos glätten · Alt+I Skalierung · Alt+Enter Vollbild · Esc/Alt+O schließen");
             ImGui::PushTextWrapPos(ImGui::GetFontSize() * 34);
             ImGui::TextDisabled("%s", p_.info().c_str());
             ImGui::PopTextWrapPos();

@@ -28,6 +28,7 @@ struct DisplaySettings {
     std::string filter = "original";
     std::string crt = "off";
     bool deband = false;
+    bool smoothVideo = false;  // Blockkanten der Videos glätten (VIDEO.md), wirkt im Dekoder
     bool integerScale = true;  // ganzzahlig skalieren (bisherige Darstellung); sonst 4:3 füllen
     bool operator==(const DisplaySettings&) const = default;
 };

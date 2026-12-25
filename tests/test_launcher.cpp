@@ -87,10 +87,11 @@ TEST(launcher_ingame_changes_keep_command_line_out) {
     now.display.crt = "lottes";
     const LauncherSettings before = now;
     now.display.deband = true;  // Alt+D
+    now.display.smoothVideo = true;  // Alt+V
     LauncherSettings stored = ini;
     mergeDisplayChanges(stored, before, now);
     CHECK(stored.fullscreen && stored.display.filter == "fsr" && stored.display.crt == "off");
-    CHECK(stored.display.deband);
+    CHECK(stored.display.deband && stored.display.smoothVideo);
     now.fullscreen = true;  // Alt+Enter hin und zurück: ausdrücklich gewählt
     mergeDisplayChanges(stored, before, now);
     LauncherSettings off = now;

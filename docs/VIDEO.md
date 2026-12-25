@@ -103,6 +103,15 @@ Gezeichnet mit `flag = 0` → Weg über die Ebenenoberfläche ohne Farbschlüsse
 - Blockiges Bild: steckt in den Videodateien. Stichprobe von 17 Vollbild-Videos (je ein Bild): Sprünge
   an den 4×4-Blockgrenzen im Mittel meist 1,2- bis 1,8-mal so groß wie innerhalb der Blöcke.
 
+### Glättung (Port-Option, Standard aus)
+`--smooth-video`, `SmoothVideo=1`, Alt+V oder Overlay „Bild“. Umsetzung `src/video/deblock.cpp`, im Dekoder
+vor `pack565`; wirkt nur auf Videos, ab dem nächsten Videobild. Kein Bestandteil des Originals.
+- Kanten alle 2 Pixel (Cinepak: Blöcke 4×4 aus Zellen 2×2) bzw. alle 4 (Indeo). Sprünge bis 20 (von 255)
+  werden zur Rampe, bis 44 nimmt die Wirkung ab, darüber bleibt die Kante. Feine Zeichnung bleibt.
+- Pixel mit Farbschlüssel 0 bleiben unberührt, und es entstehen keine neuen (Transparenz unverändert).
+- Gemessen an 3 Cinepak-Bildern: Sprung an 4×4-Grenzen gegen innen 1,63 → 1,21; 1,37 → 1,14; 1,56 → 1,28.
+  Rechenzeit rund 1 ms je Bild 640×360.
+
 ## Vollbildobjekt `CSzene+0x5DC` (Intro-Videos, `CGame_PlayAnimWait`)
 Belegt an `CSzene_SetModal` `0x0044A330`, `CGame_LoadAnim` `0x0043FFB0`, `0x0044A360`,
 `CSzene_Update` `0x0044B3C5`, `CSzene_Compose` `0x0044B7D0`, `CSzene_DispatchEvents`

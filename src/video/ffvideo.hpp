@@ -10,7 +10,8 @@
 
 namespace rah {
 
-// AVI aus dem Speicher öffnen; nullptr bei Fehler
-std::unique_ptr<VideoDecoder> openFfmpegVideo(Bytes data, std::string* error);
+// AVI aus dem Speicher öffnen; nullptr bei Fehler. smooth: Schalter der Port-Option „Videos glätten“,
+// wird bei jedem Bild gelesen (nullptr = aus); muss den Dekoder überleben
+std::unique_ptr<VideoDecoder> openFfmpegVideo(Bytes data, std::string* error, const bool* smooth = nullptr);
 
 }  // namespace rah

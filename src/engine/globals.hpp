@@ -40,6 +40,8 @@ struct EngineGlobals {
     bool fixMonasteryLoad = false;
     // g_EventProc 0x0047E60C: OnGenericEvent des aktuellen Schauplatzes
     std::function<void(Event&, int type)> eventProc;
+    // Port-Option, Standard aus: Blockkanten der Videos glätten (VIDEO.md, --smooth-video, Alt+V)
+    bool smoothVideo = false;
     // AVI öffnen (FFmpeg im Spiel); leer → Videoebenen werden nicht geladen (docs/VIDEO.md)
     std::function<std::unique_ptr<VideoDecoder>(const FoundFile&, std::string* error)> openVideo;
     HitGrid hitGrid;       // 0x0047D77C

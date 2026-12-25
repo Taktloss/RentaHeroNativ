@@ -95,7 +95,7 @@ struct Options {
     bool showHotspots = false;        // Prüfung: Hotspots immer zeigen wie mit Tab (HOTSPOTS.md)
     bool fullscreen = false;
     std::string filter, crt;          // --filter / --crt (sonst launcher.ini)
-    bool deband = false, noIntegerScale = false;
+    bool deband = false, smoothVideo = false, noIntegerScale = false;
     std::string renderer;             // --renderer sdl: ohne OpenGL (Prüfung des Ersatzwegs)
     std::string shot;                 // --shot <datei.bmp>: Fensterbild (mit Filter) am Ende
     std::vector<std::pair<int, std::string>> sdlKeysAt;  // --sdl-key-at <bild> alt+f: SDL-Taste einspeisen
@@ -117,7 +117,7 @@ void usage() {
                  "          [--load <spielstand.rah>] [--skip-intro] [--fix-walk-jump] [--fix-monastery-load] [--show-hotspots] [--fullscreen]\n"
                  "          [--timer-thread <main|original>]\n"
                  "          [--filter <original|smooth|sharp|fsr|xbr|xbrz|hq2x|hq4x|scalefx>] [--crt <off|lottes|geom>]\n"
-                 "          [--deband] [--no-integer-scale] [--renderer <gl|sdl>] [--shot <fenster.bmp>] [--sdl-key-at <bild> <alt+f>]\n"
+                 "          [--deband] [--smooth-video] [--no-integer-scale] [--renderer <gl|sdl>] [--shot <fenster.bmp>] [--sdl-key-at <bild> <alt+f>]\n"
                  "Ohne Argumente: Startmenü (Datenquelle, Spielstände, Optionen; docs/LAUNCHER.md)\n");
 }
 
@@ -176,6 +176,10 @@ bool parse(int argc, char** argv, Options& o) {
         }
         if (a == "--fullscreen") {
             o.fullscreen = true;
+            continue;
+        }
+        if (a == "--smooth-video") {
+            o.smoothVideo = true;
             continue;
         }
         if (a == "--deband") {
@@ -355,6 +359,7 @@ int run(int argc, char** argv) {
         if (!opt.filter.empty()) ls.display.filter = opt.filter;
         if (!opt.crt.empty()) ls.display.crt = opt.crt;
         if (opt.deband) ls.display.deband = true;
+        if (opt.smoothVideo) ls.display.smoothVideo = true;
         if (opt.noIntegerScale) ls.display.integerScale = false;
         ls.fullscreen = opt.fullscreen;
     }
@@ -506,10 +511,10 @@ int run(int argc, char** argv) {
     std::uint32_t virtualNow = 1000;
     if (opt.virtualClock > 0) g.now = [&virtualNow] { return virtualNow; };
 
-    g.openVideo = [](const FoundFile& f, std::string* err) -> std::unique_ptr<VideoDecoder> {
+    g.openVideo = [&g](const FoundFile& f, std::string* err) -> std::unique_ptr<VideoDecoder> {
         auto data = f.read();
         if (!data) return nullptr;
-        return openFfmpegVideo(std::move(*data), err);
+        return openFfmpegVideo(std::move(*data), err, &g.smoothVideo);
     };
     // CArea_DrawText: Arial 15, fett, kursiv (MOUSE.md)
     Font areaFont;
@@ -964,6 +969,7 @@ int run(int argc, char** argv) {
     // Game_Idle 0x004030C0 (ein Bild); 0x0047D754 = Verschachtelungstiefe
     ctx.idle = [&]() {
         ++g.idleDepth;
+        g.smoothVideo = overlay.smoothVideo();  // Alt+V wirkt ab dem nächsten Videobild
         // g_CurScene (bei offenem Menü die Menü-Szene)
         Scene& cs = ctx.curScene();
         if (frame == 1 && opt.mouseX >= 0) mouseMove(opt.mouseX, opt.mouseY);

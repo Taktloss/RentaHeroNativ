@@ -34,7 +34,7 @@ eingerichtet (`rah.ini`, DATAPATHS.md) und startet direkt mit Auftrag 3 bzw. Aut
 Windows in `%APPDATA%\RentaHeroNativ\`. Die Datei ist UTF-8 und hat den Abschnitt `[Launcher]` mit
 den Schlüsseln `Source1…16`, `Common`, `SaveDir`, `SubTitles`, `Mute`, `Audio3D`,
 `MusicVolume`, `SfxVolume`, `SpeechVolume`, `SaveOnClose`, `Fullscreen`, `SkipIntro`, `FixWalkJump`, `FixMonasteryLoad`, `HotspotKey`, `TimerThread` (`main`/`original`), `Filter`, `Crt`,
-`Deband` und `IntegerScale`.
+`Deband`, `SmoothVideo` und `IntegerScale`.
 Gespeichert wird bei jedem Start und beim Beenden. Beim Start mit Argumenten schreibt das Spiel nur
 Bild-Einstellungen zurück, die man im Spiel ändert; die Vorgaben der Schalter landen nicht in der Datei. ImGui legt kein eigenes `imgui.ini` an.
 
@@ -60,6 +60,7 @@ die Lautstärke ohnehin nirgends dauerhaft.
   Ziel (Original-Fehler, PATHFINDING.md).
 - `--fix-monastery-load`: **Port-Korrektur, Standard aus.** Laden beim ersten Klosterbesuch macht daraus
   nicht den zweiten (Original-Fehler, locations/loc06.md).
+- `--smooth-video`: **Port-Option, Standard aus.** Blockkanten der Videos glätten (VIDEO.md); im Spiel Alt+V.
 - `--timer-thread <main|original>`: Timer im eigenen Thread wie 1999 (TIMING.md), Standard `main`.
 - `--fullscreen`: Vollbild (Desktop-Auflösung, Seitenverhältnis bleibt über die logische
   Darstellung 640×480 erhalten).

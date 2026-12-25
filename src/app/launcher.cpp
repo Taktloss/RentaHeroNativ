@@ -491,8 +491,8 @@ void Launcher::tabOptions() {
         const std::string err = applyDisplay(p_, s_.display);
         if (!err.empty()) message_ = displayLabel(s_.display) + ": " + err;
     }
-    ImGui::TextDisabled("Im Spiel: Alt+F Filter, Alt+C CRT, Alt+D Entbänderung, Alt+I Skalierung,\n"
-                        "Alt+Enter Vollbild, Alt+O Bild-Einstellungen.");
+    ImGui::TextDisabled("Im Spiel: Alt+F Filter, Alt+C CRT, Alt+D Entbänderung, Alt+V Videos glätten,\n"
+                        "Alt+I Skalierung, Alt+Enter Vollbild, Alt+O Bild-Einstellungen.");
     ImGui::PushTextWrapPos(ImGui::GetFontSize() * 40);
     ImGui::TextDisabled("Ausgabe: %s", p_.info().c_str());
     ImGui::PopTextWrapPos();

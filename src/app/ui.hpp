@@ -46,6 +46,7 @@ public:
     // Hotspots der aktuellen Szene (Tab, docs/HOTSPOTS.md); force: immer zeigen (Prüfung)
     void setHotspotSource(std::function<std::vector<HotspotView>()> f) { hotspotSrc_ = std::move(f); }
     void forceHotspots(bool on) { forceHotspots_ = on; }
+    bool smoothVideo() const { return s_.display.smoothVideo; }
 
 private:
     void changed(const std::string& label);
