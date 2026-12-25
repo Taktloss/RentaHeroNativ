@@ -236,6 +236,7 @@ AudioStream* Game::playMusic(std::string_view name) {
     if (music_) {
         if (equalsNoCase(name, ctx_.musicName)) return music_;
         // 0x00438000: +0x12C = 1, FadeVolume(0, 2000) – FadeTick löscht sie bei Lautstärke 0
+        const std::lock_guard lock(g_.timerMutex);  // FadeTick erst nach der Übergabe
         music_->deleteWhenSilent = true;
         music_->fadeVolume(0, 2000);
         if (ctx_.music.get() == music_ && g_.audio) g_.audio->adopt(std::move(ctx_.music));

@@ -10,6 +10,7 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <vector>
 
@@ -39,6 +40,10 @@ struct EngineGlobals {
     // AVI öffnen (FFmpeg im Spiel); leer → Videoebenen werden nicht geladen (docs/VIDEO.md)
     std::function<std::unique_ptr<VideoDecoder>(const FoundFile&, std::string* error)> openVideo;
     HitGrid hitGrid;       // 0x0047D77C
+    // Port: schützt Timerliste und Tonpuffer gegen den Timer-Thread; rekursiv, weil Puffer sich
+    // gegenseitig aufrufen (Stop aus Play, FadeTick löscht Puffer)
+    std::recursive_mutex timerMutex;
+    bool timerThread = false;  // timer_thread = original (TimerThread läuft)
     // Port: statt timeSetEvent-Threads. Vor allen Event-Mitgliedern: ~Event trägt sich hier aus
     std::vector<Event*> runningTimers;
     Event clickEvent;      // 0x00481EE8 (statisch, Typ 0x16; EVENTS.md)

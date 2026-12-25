@@ -53,6 +53,15 @@ void dropCurrent(GameContext& ctx) {
     ctx.retired.push_back(std::move(ctx.current));
 }
 
+// Port: Fehler melden (stderr, im Spiel zusätzlich sichtbar); quitting: das Spiel endet gleich
+void reportError(GameContext& ctx, bool quitting) {
+    std::string& e = ctx.save.error;
+    if (e.empty()) return;
+    std::fprintf(stderr, "%s\n", e.c_str());
+    if (ctx.showError) ctx.showError(e, quitting);
+    e.clear();
+}
+
 }  // namespace
 
 void copySaveName(std::array<char, 30>& buf, std::string_view s) {
@@ -125,7 +134,7 @@ bool saveWrite(GameContext& ctx) {
     // ein Schreibfehler (Platte voll) zerstört so nicht den alten Stand
     const std::string tmp = s.path + ".tmp";
     auto fail = [&] {
-        std::fprintf(stderr, "Spielstand %s nicht geschrieben\n", s.path.c_str());
+        s.error = "Spielstand nicht gespeichert: " + s.path;
         std::error_code ec;
         std::filesystem::remove(tmp, ec);
         return false;
@@ -170,11 +179,15 @@ void saveProcess(GameContext& ctx) {
         s.request = 0;
         dropCurrent(ctx);
         if (saveRead(ctx)) switchLocation(ctx);
-        else std::fprintf(stderr, "Spielstand %s nicht geladen\n", s.path.c_str());
+        else {
+            s.error = "Spielstand nicht geladen: " + s.path;
+            reportError(ctx, false);
+        }
         return;
     case 2:
         s.request = 0;
         if (ctx.current) saveWrite(ctx);
+        reportError(ctx, false);
         return;
     case 3:
         s.request = 0;
@@ -200,6 +213,7 @@ void saveProcess(GameContext& ctx) {
             s.path = s.dir_ + "SaveGameExit.rah";
             copySaveName(s.name, "AutoSaveGame");
             saveWrite(ctx);
+            reportError(ctx, true);
         }
         if (ctx.postQuit) ctx.postQuit();
         return;

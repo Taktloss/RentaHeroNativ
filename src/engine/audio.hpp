@@ -177,7 +177,7 @@ public:
     // orig: Rent-A-Hero.exe 0x00437F50
     void stop() override;
     // orig: Rent-A-Hero.exe 0x00437710 – immer timeGetTime() − +0x15C
-    int getPos() override { return static_cast<int>(now() - startTime); }
+    int getPos() override;
     // orig: Rent-A-Hero.exe 0x00437DC0 (Ring ab Dateianfang füllen)
     void prepare() override;
     void pollTimers(std::uint32_t t) override;

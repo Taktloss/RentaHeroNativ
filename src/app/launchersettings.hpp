@@ -23,12 +23,17 @@ struct LauncherSettings {
     bool skipIntro = false;  // Port-Option, Standard aus (originalgetreu: Intro bei Neues Spiel)
     bool fixWalkJump = false;  // Port-Korrektur, Standard aus (PATHFINDING.md)
     bool hotspotKey = true;    // Port: Tab gedrückt halten zeigt die Hotspots (Tab ist im Original frei)
+    bool timerThread = false;  // TimerThread=original: Timer im eigenen Thread wie 1999 (TIMING.md)
     DisplaySettings display;  // Bildfilter (FILTERS.md)
 };
 
 // launcher.ini (UTF-8, Abschnitt [Launcher]); fehlende Datei → Standardwerte, false
 bool loadLauncherSettings(const std::filesystem::path& file, LauncherSettings& s);
 bool saveLauncherSettings(const std::filesystem::path& file, const LauncherSettings& s);
+
+// Bild-Einstellungen, die sich von `before` nach `now` geändert haben, in `stored` übernehmen.
+// So landen Vorgaben der Kommandozeile (--filter, fehlendes --fullscreen …) nicht in launcher.ini
+void mergeDisplayChanges(LauncherSettings& stored, const LauncherSettings& before, const LauncherSettings& now);
 
 // Prüfung der Datenquellen, bevor gestartet wird
 struct DataCheck {

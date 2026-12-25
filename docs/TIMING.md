@@ -114,8 +114,22 @@ Sofort-Flag-Ereignisse beim nächsten Schleifendurchlauf statt im Timer-Thread (
 die Race). Schalter `timer_thread = original` (Standard aus): echte Threads wie 1999.
 Periodische Timer: ein Rückstand (Dialog offen, Fenster gezogen) ergibt wie im Original **ein**
 Ereignis (`pending` ist nur ein Merker); das Raster der Fälligkeiten bleibt.
-**Der Schalter ist nicht umgesetzt** (Stand 2026-12-25).
-Offen: wie oft das Sofort-Flag bei Timern überhaupt vorkommt (Phase 4).
+
+**Sofort-Flag:** `CEvent+0x0C` schreibt nur der Ctor (`0x0043F140`, Wert 0). Unter allen Befehlen, die
+nach `[reg+0x0C]` schreiben (`FieldWrites.java C`, Spielcode bis `0x0044EA50`; ohne EBP/ESP als
+Basis), trifft kein anderer ein Ereignis; das statische Ereignis `0x00481EE8` wird an `+0x0C`
+(`0x00481EF4`) nur gelesen (`0x0044C9ED`). Der Timer-Thread des Originals führt also nie einen
+Handler aus, er setzt nur `pending`, Typ und Param.
+
+**Schalter** `--timer-thread original` bzw. `TimerThread=original` in `launcher.ini` (Standard `main`),
+im Startmenü „Timer im eigenen Thread wie im Original“; umgesetzt in `TimerThread` (`engine/event`):
+- Ein eigener Thread prüft jede Millisekunde Timer, Blend-Takt und Puffer-Timer. Wie 1999 laufen sie
+  damit auch während offener Dialoge, beim Laden und mitten in einem Bild weiter.
+- `pending`, Typ und Param sind atomar. Die Race des Originals bleibt: Wird ein Timer fällig, während
+  sein Handler läuft, löscht `CEvent_Fire` die neue Markierung am Ende mit.
+- Timerliste und Tonpuffer schützt `EngineGlobals::timerMutex`. Abweichung: Im Original sind sie
+  ungeschützt, das könnte dort abstürzen.
+- Mit `--virtual-clock` (Durchspiel-Test) wirkt der Schalter nicht.
 
 ## Spiel-Tick: `CGame_Tick` (`0x00440B80`)
 Läuft frühestens alle **5001 ms** (`dt < 0x1389` → nichts) und steuert das

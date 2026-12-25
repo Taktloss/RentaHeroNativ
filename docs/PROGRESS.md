@@ -474,8 +474,9 @@
     Zugriffsrecht (Absturz); Dateidialog überlebt Startmenü; beschädigte ISO-/WAV-Dateien;
     CUE mit anderer Schreibweise; Spielstände werden erst vollständig geschrieben, dann ersetzt;
     Entbänderung mit HQ2x/HQ4x; Tab loslassen bei offenem Overlay.
-  - Offen: Schalter `timer_thread` fehlt; Laden/Speichern-Fehler nur auf stderr; Start mit
-    Argumenten überschreibt `Fullscreen` in `launcher.ini` beim ersten Alt-Kürzel.
+  - Danach erledigt: Schalter `--timer-thread original` / `TimerThread` (TIMING.md; mit
+    ThreadSanitizer geprüft, Kapitel 1–2 in Echtzeit); Lade-/Speicherfehler als Einblendung (MENU.md);
+    Schalter der Kommandozeile überschreiben `launcher.ini` nicht mehr.
 - Nächste Schritte: Startmenü und Windows-Build auf echtem Windows 10/11 testen (Nutzer);
   Spielmenü im Fenster prüfen (Regler ziehen, Namenseingabe); weitere Nebenwege
   (Gespräche abseits der Hauptlinie, Verkleidung mit unvollständigen Teilen in Loc28).

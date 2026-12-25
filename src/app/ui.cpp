@@ -142,15 +142,21 @@ bool displayControls(DisplaySettings& d, bool filtersAvailable, bool* fullscreen
 
 // ---------------------------------------------------------------------------------------------
 
-void GameOverlay::toast(std::string text) {
+void GameOverlay::save() {
+    mergeDisplayChanges(stored_, last_, s_);
+    last_ = s_;
+    saveLauncherSettings(ini_, stored_);
+}
+
+void GameOverlay::toast(std::string text, std::uint64_t ms) {
     toast_ = std::move(text);
-    toastUntil_ = SDL_GetTicks() + 2500;
+    toastUntil_ = SDL_GetTicks() + ms;
 }
 
 void GameOverlay::changed(const std::string& label) {
     const std::string err = applyDisplay(p_, s_.display);
     toast(err.empty() ? label : label + " – " + err);
-    saveLauncherSettings(ini_, s_);
+    save();
 }
 
 bool GameOverlay::handleEvent(const SDL_Event& ev) {
@@ -187,7 +193,7 @@ bool GameOverlay::handleEvent(const SDL_Event& ev) {
             } else {
                 s_.fullscreen = !s_.fullscreen;
                 SDL_SetWindowFullscreen(win_, s_.fullscreen);
-                saveLauncherSettings(ini_, s_);
+                save();
             }
             return true;
         }
@@ -275,7 +281,7 @@ void GameOverlay::present(SDL_Surface** grab) {
                 }
                 const std::string err = applyDisplay(p_, s_.display);
                 if (!err.empty()) toast(displayLabel(s_.display) + " – " + err);
-                saveLauncherSettings(ini_, s_);
+                save();
             }
             ImGui::Separator();
             ImGui::TextDisabled("Alt+F Filter (Umschalt: zurück) · Alt+C CRT · Alt+D Entbänderung\n"

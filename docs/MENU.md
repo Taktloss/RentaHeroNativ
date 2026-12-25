@@ -146,3 +146,9 @@ Beim Laden setzt `Game_SwitchLocation` die Figur auf X/Y/Richtung aus dem Spiels
   „Save2Draussen“ (Loc01/S7, Held auf 123/156), Beenden mit Autosave, `--auto-load`.
 - Offen: Regler-Ziehen und Namenseingabe nur ohne Fenster geprüft; Bildschirm leeren beim
   Schließen ohne Spiel (Renderer-vtable +0x04); Tastatur `0x0044CF00` ohne Spiel.
+
+## Fehler beim Laden und Speichern (Port)
+Das Original meldet nichts: `Save_Process` wertet die Rückgabe von `Save_Write` nicht aus, und nach
+gescheitertem `Save_Read` bleibt das Bild schwarz. Der Port verhält sich gleich, zeigt aber zusätzlich
+8 s lang oben links eine Einblendung (auch wenn der Spielstandordner fehlt). Scheitert das Speichern
+beim Beenden (Auftrag 4), erscheint stattdessen ein Dialog. Alle Meldungen stehen auch auf stderr.

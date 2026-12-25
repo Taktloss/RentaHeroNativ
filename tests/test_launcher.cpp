@@ -28,6 +28,7 @@ TEST(launcher_settings_roundtrip) {
     s.skipIntro = true;
     s.fixWalkJump = true;
     s.hotspotKey = false;
+    s.timerThread = true;
     REQUIRE(saveLauncherSettings(file, s));
 
     LauncherSettings r;
@@ -35,7 +36,7 @@ TEST(launcher_settings_roundtrip) {
     CHECK(r.sources == s.sources);
     CHECK(r.common == s.common);
     CHECK(r.saveDir.empty());
-    CHECK(r.subtitles && r.audio3d && !r.mute && r.saveOnClose && r.fullscreen && r.skipIntro && r.fixWalkJump && !r.hotspotKey);
+    CHECK(r.subtitles && r.audio3d && !r.mute && r.saveOnClose && r.fullscreen && r.skipIntro && r.fixWalkJump && !r.hotspotKey && r.timerThread);
     CHECK(r.musicVol == 40 && r.sfxVol == 0 && r.speechVol == 77);
 
     // Werte außerhalb 0…100 werden begrenzt
@@ -74,4 +75,25 @@ TEST(launcher_check_original_data) {
         CHECK(both.missing.empty());
         CHECK(both.ok(false));
     }
+}
+
+TEST(launcher_ingame_changes_keep_command_line_out) {
+    LauncherSettings ini;  // launcher.ini: Vollbild, FSR
+    ini.fullscreen = true;
+    ini.display.filter = "fsr";
+    LauncherSettings now = ini;  // Start mit Argumenten: --crt lottes, ohne --fullscreen
+    now.fullscreen = false;
+    now.display.crt = "lottes";
+    const LauncherSettings before = now;
+    now.display.deband = true;  // Alt+D
+    LauncherSettings stored = ini;
+    mergeDisplayChanges(stored, before, now);
+    CHECK(stored.fullscreen && stored.display.filter == "fsr" && stored.display.crt == "off");
+    CHECK(stored.display.deband);
+    now.fullscreen = true;  // Alt+Enter hin und zurück: ausdrücklich gewählt
+    mergeDisplayChanges(stored, before, now);
+    LauncherSettings off = now;
+    off.fullscreen = false;
+    mergeDisplayChanges(stored, now, off);
+    CHECK(!stored.fullscreen);
 }

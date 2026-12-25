@@ -74,6 +74,8 @@ struct GameContext {
     // der Bereichsposition (false = Abbrechen); Zeichenkette der EXE an einer VA (leer, wenn
     // unbekannt); GetAsyncKeyState(VK_LBUTTON); WM_COMMAND verteilen (0x00402870)
     std::function<bool(const std::string& text, const std::string& title)> askYesNo;
+    // Port: Lade-/Speicherfehler anzeigen (UTF-8); quitting: danach endet das Spiel (MENU.md)
+    std::function<void(const std::string& text, bool quitting)> showError;
     std::function<bool(const Rect& slot, std::string& text)> editName;
     std::function<std::string(std::uint32_t va)> exeString;
     std::function<bool()> leftButtonDown;

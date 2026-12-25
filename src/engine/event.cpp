@@ -5,6 +5,7 @@
 #include "engine/globals.hpp"
 
 #include <algorithm>
+#include <chrono>
 
 namespace rah {
 
@@ -49,10 +50,12 @@ Event::~Event() {
     for (auto& slot : timerOwner->timerEvents) {
         if (slot == this) slot = nullptr;  // 0x0043F193…0x0043F1A5
     }
+    const std::lock_guard lock(timerOwner->timerMutex);
     std::erase(timerOwner->runningTimers, this);
 }
 
 void setEventTimer(EngineGlobals& g, Event& e, std::uint32_t ms, unsigned flags) {
+    const std::lock_guard lock(g.timerMutex);
     e.pending = false;
     if (!e.hasTimer) {
         // erstmals: ersten freien Platz der Liste belegen (voll → nicht eingetragen, der Timer
@@ -78,6 +81,7 @@ void setEventTimer(EngineGlobals& g, Event& e, std::uint32_t ms, unsigned flags)
 }
 
 void pollTimers(EngineGlobals& g) {
+    const std::lock_guard lock(g.timerMutex);
     if (g.audio) g.audio->poll();  // Blend-Takt und Puffer-Timer (AUDIO.md)
     const std::vector<Event*> snapshot = g.runningTimers;  // Handler dürfen Timer ändern
     for (Event* e : snapshot) {
@@ -98,7 +102,9 @@ void pollTimers(EngineGlobals& g) {
         e->pending = true;
         e->type = 0x15;
         e->param = 0x15;
-        if (e->immediate) fireEvent(g, *e, 0x15);
+        // Das Sofort-Flag setzt im Original nur der Ctor (auf 0; TIMING.md). Im Timer-Thread wird
+        // deshalb nie ein Handler ausgeführt – die Auslösung bliebe sonst CSzene_DispatchEvents
+        if (e->immediate && !g.timerThread) fireEvent(g, *e, 0x15);
     }
 }
 
@@ -106,6 +112,29 @@ void fireTimers(EngineGlobals& g) {
     for (Event* e : g.timerEvents) {
         if (e) fireEvent(g, *e, e->type);
     }
+}
+
+TimerThread::TimerThread(EngineGlobals& g) : g_(g) {
+    g_.timerThread = true;
+    thread_ = std::thread([this] {
+        std::unique_lock lock(m_);
+        while (!stop_) {
+            lock.unlock();
+            pollTimers(g_);
+            lock.lock();
+            cv_.wait_for(lock, std::chrono::milliseconds(1), [this] { return stop_; });
+        }
+    });
+}
+
+TimerThread::~TimerThread() {
+    {
+        const std::lock_guard lock(m_);
+        stop_ = true;
+    }
+    cv_.notify_one();
+    thread_.join();
+    g_.timerThread = false;
 }
 
 }  // namespace rah

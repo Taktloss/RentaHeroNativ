@@ -50,6 +50,7 @@ bool loadLauncherSettings(const std::filesystem::path& file, LauncherSettings& s
     s.skipIntro = ini.getInt(kSection, "SkipIntro", 0) != 0;
     s.fixWalkJump = ini.getInt(kSection, "FixWalkJump", 0) != 0;
     s.hotspotKey = ini.getInt(kSection, "HotspotKey", 1) != 0;
+    s.timerThread = ini.getString(kSection, "TimerThread", "main") == "original";
     s.display.filter = ini.getString(kSection, "Filter", "original");
     s.display.crt = ini.getString(kSection, "Crt", "off");
     s.display.deband = ini.getInt(kSection, "Deband", 0) != 0;
@@ -79,11 +80,23 @@ bool saveLauncherSettings(const std::filesystem::path& file, const LauncherSetti
         << "SkipIntro=" << int(s.skipIntro) << '\n'
         << "FixWalkJump=" << int(s.fixWalkJump) << '\n'
         << "HotspotKey=" << int(s.hotspotKey) << '\n'
+        << "TimerThread=" << (s.timerThread ? "original" : "main") << '\n'
         << "Filter=" << s.display.filter << '\n'
         << "Crt=" << s.display.crt << '\n'
         << "Deband=" << int(s.display.deband) << '\n'
         << "IntegerScale=" << int(s.display.integerScale) << '\n';
     return static_cast<bool>(out);
+}
+
+void mergeDisplayChanges(LauncherSettings& stored, const LauncherSettings& before, const LauncherSettings& now) {
+    const auto take = [](auto& dst, const auto& old, const auto& cur) {
+        if (old != cur) dst = cur;
+    };
+    take(stored.fullscreen, before.fullscreen, now.fullscreen);
+    take(stored.display.filter, before.display.filter, now.display.filter);
+    take(stored.display.crt, before.display.crt, now.display.crt);
+    take(stored.display.deband, before.display.deband, now.display.deband);
+    take(stored.display.integerScale, before.display.integerScale, now.display.integerScale);
 }
 
 DataCheck checkDataSources(const std::vector<std::string>& sources) {

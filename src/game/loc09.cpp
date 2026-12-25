@@ -124,7 +124,7 @@ void Loc09::onEvent(Event& e, int) {
         return;
     }
     if (e.param != kFrame) {
-        std::fprintf(stderr, "Loc09: Unknown_Event____ %d\n", e.param);  // Original: MessageBoxA
+        std::fprintf(stderr, "Loc09: Unknown_Event____ %d\n", e.param.load());  // Original: MessageBoxA
         return;
     }
     int next = 0;

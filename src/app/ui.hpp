@@ -34,13 +34,14 @@ struct HotspotView {
 // Alt-Tasten und Overlay während des Spiels
 class GameOverlay {
 public:
-    GameOverlay(SDL_Window* win, Presenter& p, LauncherSettings& s, std::filesystem::path iniFile)
-        : win_(win), p_(p), s_(s), ini_(std::move(iniFile)) {}
+    // stored: Stand von launcher.ini ohne die Vorgaben der Kommandozeile
+    GameOverlay(SDL_Window* win, Presenter& p, LauncherSettings& s, LauncherSettings stored, std::filesystem::path iniFile)
+        : win_(win), p_(p), s_(s), last_(s), stored_(std::move(stored)), ini_(std::move(iniFile)) {}
     // true: Ereignis gehört dem Overlay (nicht an das Spiel weitergeben)
     bool handleEvent(const SDL_Event& ev);
     // Bild ausgeben (mit Overlay/Einblendung, wenn sichtbar)
     void present(SDL_Surface** grab = nullptr);
-    void toast(std::string text);
+    void toast(std::string text, std::uint64_t ms = 2500);
     bool open() const { return open_; }
     // Hotspots der aktuellen Szene (Tab, docs/HOTSPOTS.md); force: immer zeigen (Prüfung)
     void setHotspotSource(std::function<std::vector<HotspotView>()> f) { hotspotSrc_ = std::move(f); }
@@ -48,9 +49,11 @@ public:
 
 private:
     void changed(const std::string& label);
+    void save();  // nur im Spiel geänderte Bild-Einstellungen nach launcher.ini
     SDL_Window* win_;
     Presenter& p_;
     LauncherSettings& s_;
+    LauncherSettings last_, stored_;
     std::filesystem::path ini_;
     bool open_ = false;
     std::string toast_;

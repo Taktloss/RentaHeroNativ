@@ -90,6 +90,7 @@ struct Options {
     std::string loadPath;             // --load: diesen Spielstand statt Neues Spiel (Startmenü)
     bool skipIntro = false;           // Port-Option: Neues Spiel ohne Intro (LAUNCHER.md)
     bool fixWalkJump = false;         // Port-Korrektur: Klick ohne Weg → stehen bleiben (PATHFINDING.md)
+    bool timerThread = false;         // --timer-thread original: Timer im eigenen Thread (TIMING.md)
     bool showHotspots = false;        // Prüfung: Hotspots immer zeigen wie mit Tab (HOTSPOTS.md)
     bool fullscreen = false;
     std::string filter, crt;          // --filter / --crt (sonst launcher.ini)
@@ -113,6 +114,7 @@ void usage() {
                  "          [--play] [--auto-load|--no-auto-load] [--save-on-close] [--save-dir <Ordner>] [--key-at <bild> <vk>]\n"
                  "          [--walkthrough <skript>] [--virtual-clock <ms>]\n"
                  "          [--load <spielstand.rah>] [--skip-intro] [--fix-walk-jump] [--show-hotspots] [--fullscreen]\n"
+                 "          [--timer-thread <main|original>]\n"
                  "          [--filter <original|smooth|sharp|fsr|xbr|xbrz|hq2x|hq4x|scalefx>] [--crt <off|lottes|geom>]\n"
                  "          [--deband] [--no-integer-scale] [--renderer <gl|sdl>] [--shot <fenster.bmp>] [--sdl-key-at <bild> <alt+f>]\n"
                  "Ohne Argumente: Startmenü (Datenquelle, Spielstände, Optionen; docs/LAUNCHER.md)\n");
@@ -203,6 +205,11 @@ bool parse(int argc, char** argv, Options& o) {
         else if (a == "--load") o.loadPath = v;
         else if (a == "--filter") o.filter = v;
         else if (a == "--crt") o.crt = v;
+        else if (a == "--timer-thread") {
+            const std::string m = v;
+            if (m != "main" && m != "original") return false;
+            o.timerThread = m == "original";
+        }
         else if (a == "--renderer") o.renderer = v;
         else if (a == "--shot") o.shot = v;
         else if (a == "--sdl-key-at" && i + 1 < argc) o.sdlKeysAt.emplace_back(std::atoi(v), argv[++i]);
@@ -337,6 +344,7 @@ int run(int argc, char** argv) {
     const std::filesystem::path iniFile = std::filesystem::path(prefDir) / "launcher.ini";
     LauncherSettings ls;
     loadLauncherSettings(iniFile, ls);
+    const LauncherSettings iniSettings = ls;  // ohne Vorgaben der Kommandozeile
     if (argc > 1) {
         // Mit Argumenten: Bild-Einstellungen aus launcher.ini, Schalter haben Vorrang
         if (!opt.filter.empty()) ls.display.filter = opt.filter;
@@ -418,6 +426,7 @@ int run(int argc, char** argv) {
         opt.fullscreen = ls.fullscreen;
         opt.skipIntro = ls.skipIntro;
         opt.fixWalkJump = ls.fixWalkJump;
+        opt.timerThread = ls.timerThread;
         opt.play = true;
         opt.autoLoad = false;  // die Wahl im Menü ersetzt AutoLoadGame
         if (c.kind != LaunchChoice::NewGame) opt.loadPath = c.savePath;
@@ -592,7 +601,7 @@ int run(int argc, char** argv) {
     for (; !game && areas < Scene::kMaxAreas && scene.area(areas); ++areas) scene.area(areas)->setEvent(areas + 1);
     if (!game) g.eventProc = [&scene](Event& e, int type) {
         const Area* a = e.param >= 1 && e.param <= Scene::kMaxAreas ? scene.area(e.param - 1) : nullptr;
-        std::fprintf(stderr, "Ereignis %d Typ 0x%02X %s %s\n", e.param, type, a ? a->name.c_str() : "",
+        std::fprintf(stderr, "Ereignis %d Typ 0x%02X %s %s\n", e.param.load(), type, a ? a->name.c_str() : "",
                      a ? a->text.c_str() : "");
     };
     if (!game) {
@@ -623,7 +632,7 @@ int run(int argc, char** argv) {
         return 1;
     }
     // Alt-Tasten und Bild-Overlay (FILTERS.md); Änderungen landen in launcher.ini
-    GameOverlay overlay(win, *presenter, ls, iniFile);
+    GameOverlay overlay(win, *presenter, ls, argc > 1 ? iniSettings : ls, iniFile);
     // Hotspots für Tab (HOTSPOTS.md): die Szene im 4×4-Raster mit derselben Trefferprüfung wie ein
     // Klick abtasten (CSzene_HitTest 0x0044C3C0) – zeigt also genau, was anklickbar ist
     overlay.forceHotspots(opt.showHotspots);
@@ -694,7 +703,10 @@ int run(int argc, char** argv) {
         if (!dir.empty()) {
             std::error_code ec;
             std::filesystem::create_directories(std::filesystem::path(dir), ec);
-            if (ec) std::fprintf(stderr, "Spielstandordner %s: %s\n", dir.c_str(), ec.message().c_str());
+            if (ec) {
+                std::fprintf(stderr, "Spielstandordner %s: %s\n", dir.c_str(), ec.message().c_str());
+                overlay.toast("Spielstandordner nicht verfügbar: " + dir, 8000);
+            }
         }
         ctx.save.dir_ = dir;
         dbg(g, "Spielstände: %s", dir.c_str());
@@ -760,6 +772,11 @@ int run(int argc, char** argv) {
         if (!SDL_ShowMessageBox(&box, &id)) std::fprintf(stderr, "Dialog: %s\n", SDL_GetError());
         return id == 6;  // IDYES
     };
+    // Port: Lade-/Speicherfehler als Einblendung; vor dem Beenden als Dialog, sonst sähe man sie nie
+    ctx.showError = [&](const std::string& text, bool quitting) {
+        if (quitting && !opt.hidden) SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Rent-A-Hero", text.c_str(), win);
+        else overlay.toast(text, 8000);
+    };
     // DialogBoxParamA(IDD_FILENAME): modal, das Spiel steht (kein Game_Idle). Port: Eingabefeld im
     // Spielbild an der Dialogposition (Client + (links − 2, oben + 0x36))
     ctx.editName = [&](const Rect& slot, std::string& text) {
@@ -818,6 +835,7 @@ int run(int argc, char** argv) {
         }
     }
     int pumpDepth = 0;
+    std::unique_ptr<TimerThread> timers;  // nur mit timer_thread = original
     // Klicks/Bewegungen neben dem Bild (schwarze Ränder) auf den Rand legen: Im Original endet der
     // Zeiger im Vollbild dort; negative Koordinaten kommen nie an
     auto toFrame = [&](float& x, float& y) {
@@ -959,7 +977,7 @@ int run(int argc, char** argv) {
                 SDL_PushEvent(&kev);
             }
         if (frame == 2 && opt.walkX >= 0 && cs.actor(0)) cs.actor(0)->walkTo(opt.walkX, opt.walkY, 0, -1);
-        pollTimers(g);  // Port: Timer im Hauptthread je Schleifendurchlauf (TIMING.md)
+        if (!timers) pollTimers(g);  // Port: Timer im Hauptthread je Schleifendurchlauf (TIMING.md)
         // Game_Idle: CSzene_Update mit g_CurGame ≠ 0
         cs.update(true);
         // Compose, Inventarleiste (0x00441C30, nicht bei offenem Menü), Ausgabe, dann Statustext (0x0043E830)
@@ -1014,6 +1032,10 @@ int run(int argc, char** argv) {
         if (opt.frames >= 0 && frame >= opt.frames) quit = true;  // Port: Bildbegrenzung (Prüfläufe)
         --g.idleDepth;
     };
+    if (opt.timerThread) {
+        if (opt.virtualClock > 0) std::fprintf(stderr, "--timer-thread original wirkt nicht mit --virtual-clock\n");
+        else timers = std::make_unique<TimerThread>(g);
+    }
     while (!quit) {
         const int m = ctx.pumpMessage();
         if (m == GameContext::kNoMessage) ctx.idle();
@@ -1031,6 +1053,7 @@ int run(int argc, char** argv) {
             SDL_DestroySurface(grab);
         }
     }
+    timers.reset();
     ctx.pumpMessage = nullptr;  // kein Verteilen mehr beim Abbau
     ctx.idle = nullptr;
     ctx.current.reset();  // vor Hilfe und Szene abbauen (CGame_dtor greift auf beide zu)

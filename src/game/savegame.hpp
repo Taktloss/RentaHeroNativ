@@ -28,6 +28,8 @@ struct SaveGlobals {
     std::string dir_;
     // Port-Option (Startmenü, --skip-intro; Standard aus): Neues Spiel ohne Intro (LAUNCHER.md)
     bool skipIntro = false;
+    // Port: Meldung des letzten Lade-/Speicherfehlers (UTF-8); das Original schweigt
+    std::string error;
 };
 
 // strcpy in den 30-Byte-Namenspuffer (NUL mitkopiert, Rest bleibt)

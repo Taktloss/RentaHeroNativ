@@ -2,8 +2,12 @@
 // Ereignis (CEvent, 0x24 Bytes, Ctor 0x0043F130) und Auslösen (docs/EVENTS.md).
 #pragma once
 
+#include <atomic>
+#include <condition_variable>
 #include <cstdint>
 #include <functional>
+#include <mutex>
+#include <thread>
 
 namespace rah {
 
@@ -20,13 +24,14 @@ struct Event {
     ~Event();  // meldet einen laufenden Timer ab
 
     bool enabled = false;    // +0x00
-    bool pending = false;    // +0x04
+    // +0x04, +0x10, +0x20 schreibt mit timer_thread = original auch der Timer-Thread (TIMING.md)
+    std::atomic<bool> pending = false;  // +0x04
     int unk08 = 1;           // +0x08 (mit g_EventVariant: Param = Typ bei Funktions-Handlern)
     bool immediate = false;  // +0x0C Sofort-Flag
-    int type = 0;            // +0x10
+    std::atomic<int> type = 0;          // +0x10
     int handlerId = 0;       // +0x1C, < 0xFFF: Ereignis-ID für g_EventProc
     EventFn handlerFn;       // +0x1C, ≥ 0xFFF: Funktionszeiger
-    int param = 0;           // +0x20
+    std::atomic<int> param = 0;         // +0x20
 
     // CTimer +0x18 (docs/TIMING.md „Multimedia-Timer“): Fälligkeit wie timeSetEvent
     bool hasTimer = false;        // +0x18 != 0
@@ -63,5 +68,23 @@ void setEventTimer(EngineGlobals& g, Event& e, std::uint32_t ms, unsigned flags)
 void pollTimers(EngineGlobals& g);
 // orig: Rent-A-Hero.exe 0x0043F4A0 CEvent_FireTimers
 void fireTimers(EngineGlobals& g);
+
+// Schalter timer_thread = original (Standard aus): prüft die Timer jede Millisekunde in einem
+// eigenen Thread, wie 1999 der Multimedia-Timer-Thread von timeSetEvent. Setzt g.timerThread;
+// der Hauptthread ruft pollTimers dann nicht auf. g.now muss threadfest sein.
+class TimerThread {
+public:
+    explicit TimerThread(EngineGlobals& g);
+    ~TimerThread();  // hält an und wartet auf einen laufenden Rückruf
+    TimerThread(const TimerThread&) = delete;
+    TimerThread& operator=(const TimerThread&) = delete;
+
+private:
+    EngineGlobals& g_;
+    std::mutex m_;
+    std::condition_variable cv_;
+    bool stop_ = false;
+    std::thread thread_;
+};
 
 }  // namespace rah

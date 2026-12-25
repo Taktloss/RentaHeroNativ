@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include <map>
+#include <chrono>
 
 #include "audio/mixer.hpp"
 #include "core/strings.hpp"
@@ -233,4 +234,49 @@ TEST(audio_3d_reverb_tail) {
     int tail = 0;
     for (std::size_t i = 2 * 4410; i < out.size(); ++i) tail = std::max(tail, std::abs(int{out[i]}));
     CHECK(tail > 0);  // Nachhall nach dem Ende der Daten
+}
+
+// timer_thread = original: Timer und Blenden laufen neben dem Hauptthread (TIMING.md)
+TEST(timer_thread_runs_timers_and_fades) {
+    using clk = std::chrono::steady_clock;
+    const auto t0 = clk::now();
+    MemFs fs;
+    EngineGlobals g;
+    g.now = [t0] {
+        return static_cast<std::uint32_t>(std::chrono::duration_cast<std::chrono::milliseconds>(clk::now() - t0).count());
+    };
+    Mixer mixer;
+    AudioManager mgr(g, &mixer);
+    g.audio = &mgr;
+    fs.put("M.WAV", wav8(22050));
+    const FoundFile f{&fs, "M.WAV"};
+    int fired = 0;
+    g.eventProc = [&](Event&, int t) { fired += t == 0x15; };
+    {
+        TimerThread thread(g);
+        CHECK(g.timerThread);
+        Event tick;
+        tick.setHandler(5);
+        setEventTimer(g, tick, 5, 1);
+        AudioBuffer b;
+        REQUIRE(b.open(&f, &mgr, kAudioSfx));
+        b.fadeVolume(0, 200);
+        // Hauptthread: verteilen, nebenbei Puffer und Timer anlegen und löschen
+        const auto end = clk::now() + std::chrono::seconds(5);
+        while (clk::now() < end) {
+            fireTimers(g);
+            AudioStream s;
+            s.open(&f, &mgr, kAudioMusic);
+            s.setEndEvent(&g.clickEvent);
+            s.play();
+            Event once;
+            setEventTimer(g, once, 1, 0);
+            const std::lock_guard lock(g.timerMutex);
+            if (fired >= 10 && b.volume == 0) break;
+        }
+        const std::lock_guard lock(g.timerMutex);
+        CHECK(fired >= 10 && b.volume == 0);
+    }
+    CHECK(!g.timerThread && g.runningTimers.empty());
+    g.audio = nullptr;
 }

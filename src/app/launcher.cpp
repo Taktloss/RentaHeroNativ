@@ -474,6 +474,9 @@ void Launcher::tabOptions() {
     ImGui::SetItemTooltip("Port-Korrektur: Findet der Wegsucher zum Klickpunkt keinen Weg, setzt das\n"
                           "Original die Figur direkt dorthin (z. B. hinter Büsche am Bildrand).\n"
                           "An: Rodrigo bleibt stehen. Aus = wie im Original.");
+    ImGui::Checkbox("Timer im eigenen Thread wie im Original", &s_.timerThread);
+    ImGui::SetItemTooltip("Timer und Tonblenden laufen wie 1999 neben der Spielschleife statt darin.\n"
+                          "Aus = empfohlen; im Spiel kaum ein Unterschied (TIMING.md).");
     ImGui::Checkbox("Beim Schließen des Fensters automatisch speichern", &s_.saveOnClose);
     ImGui::SetItemTooltip("Port-Option: wie „Beenden“ im Spielmenü (SaveGameExit.rah).");
 

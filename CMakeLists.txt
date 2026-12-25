@@ -90,6 +90,8 @@ add_library(rah_core STATIC
 target_include_directories(rah_core PUBLIC src)
 
 # Schrift (GDI-Ersatz) über FreeType
+find_package(Threads REQUIRED)
+target_link_libraries(rah_core PUBLIC Threads::Threads)  # TimerThread
 find_package(Freetype)
 if(FREETYPE_FOUND)
   add_library(rah_font STATIC src/render/font.cpp)

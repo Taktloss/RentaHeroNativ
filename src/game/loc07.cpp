@@ -457,7 +457,7 @@ void Loc07::onEvent(Event& e, int) {
     case 0x6E: go(0x40, 0xCE, 4, 0x34); return;
     default:
         // Abweichung: Original zeigt MessageBoxA("Unknown_Event____", "Message") (modal)
-        std::fprintf(stderr, "Loc07: Unknown_Event____ (%d)\n", e.param);
+        std::fprintf(stderr, "Loc07: Unknown_Event____ (%d)\n", e.param.load());
         return;
     }
 }

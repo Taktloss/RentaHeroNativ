@@ -358,7 +358,7 @@ void Loc05::onEvent(Event& e, int) {
     case kPoseEvent: pose(5, 0); return;
     default:
         // Abweichung: Original zeigt MessageBoxA("Unknown_Event____", "Rent_A_Hero") (modal)
-        std::fprintf(stderr, "Loc05: Unknown_Event____ (%d)\n", e.param);
+        std::fprintf(stderr, "Loc05: Unknown_Event____ (%d)\n", e.param.load());
         return;
     }
 }
