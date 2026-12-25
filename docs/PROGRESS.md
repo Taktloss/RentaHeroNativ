@@ -463,6 +463,19 @@
   `--save-load`: nach jedem Kapitel speichern, laden, vergleichen – ganzes Spiel fehlerfrei; dabei
   behoben: `--save-dir` wird angelegt, wenn er fehlt. `--side`: Nebenwege (`tests/walkthrough/side/`,
   bisher 3: Drache versperrt, Gegenstand falsch, falscher Helfer im Endkampf) – fehlerfrei.
+- 2026-12-25: **Fehlersuche** (ASan/UBSan über Tests und Durchspiel, clang-tidy, Codeprüfung aller
+  Schauplätze gegen die Dekompilate, Skriptabgleich aller `CActor_SetPos`/`WalkTo`-Argumente).
+  - Abweichungen vom Original behoben: `__ftol` liefert bei ∞/NaN 0 statt `0x80000000` (Held
+    verschwand für ein Bild, z. B. Loc 8/S100); Loc 28 Ankunft aus S33 Blickrichtung 0 statt 6;
+    Loc 35 Gleitermusik in Schleife; Loc 40/S114 ein Cue doppelt; Strg+F… brach Wartestellen ab;
+    periodische Timer holten Rückstände einzeln nach.
+  - Port-Fehler behoben: Zugriff auf zerstörte Timerliste beim Beenden; Klick links neben dem Bild
+    (Hänger, jetzt auf den Bildrand gelegt); Regler ziehen + Beenden (Endlosschleife); Ordner ohne
+    Zugriffsrecht (Absturz); Dateidialog überlebt Startmenü; beschädigte ISO-/WAV-Dateien;
+    CUE mit anderer Schreibweise; Spielstände werden erst vollständig geschrieben, dann ersetzt;
+    Entbänderung mit HQ2x/HQ4x; Tab loslassen bei offenem Overlay.
+  - Offen: Schalter `timer_thread` fehlt; Laden/Speichern-Fehler nur auf stderr; Start mit
+    Argumenten überschreibt `Fullscreen` in `launcher.ini` beim ersten Alt-Kürzel.
 - Nächste Schritte: Startmenü und Windows-Build auf echtem Windows 10/11 testen (Nutzer);
   Spielmenü im Fenster prüfen (Regler ziehen, Namenseingabe); weitere Nebenwege
   (Gespräche abseits der Hauptlinie, Verkleidung mit unvollständigen Teilen in Loc28).
