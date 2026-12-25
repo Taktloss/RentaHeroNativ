@@ -129,7 +129,9 @@ std::optional<PresetDesc> parsePreset(std::string_view text, std::string_view di
 }
 
 void appendPreset(PresetDesc& a, const PresetDesc& b) {
+    const int base = static_cast<int>(a.passes.size());
     a.passes.insert(a.passes.end(), b.passes.begin(), b.passes.end());
+    for (std::size_t i = static_cast<std::size_t>(base); i < a.passes.size(); ++i) a.passes[i].base += base;
     a.luts.insert(a.luts.end(), b.luts.begin(), b.luts.end());
     for (const auto& [k, v] : b.params) a.params[k] = v;
 }

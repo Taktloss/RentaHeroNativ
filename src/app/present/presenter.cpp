@@ -265,13 +265,13 @@ public:
             };
             const Out& src = outs.back();
             bind(p.source, src, p.desc.filterLinear);
-            bind(p.orig, outs[0], outs[0].linear);
+            bind(p.orig, outs[p.desc.base], outs[p.desc.base].linear);
             for (const auto& [n, r] : p.prev) {
                 const int k = std::max(0, static_cast<int>(outs.size()) - n);  // Ausgabe von Durchgang i−N
                 bind(r, outs[k], outs[k].linear);
             }
             for (const auto& [n, r] : p.abs)
-                if (n < static_cast<int>(outs.size())) bind(r, outs[n], outs[n].linear);
+                if (const int k = n + p.desc.base; k < static_cast<int>(outs.size())) bind(r, outs[k], outs[k].linear);
             for (const auto& [k, l] : p.luts) {
                 g_.ActiveTexture(GL_TEXTURE0 + unit);
                 g_.BindTexture(GL_TEXTURE_2D, luts_[k].tex);

@@ -19,6 +19,7 @@ struct PassDesc {
     float scaleX = 1.0f, scaleY = 1.0f;
     bool floatFb = false;
     bool clampToBorder = false;   // wrap_mode clamp_to_border (sonst clamp_to_edge)
+    int base = 0;  // vorgeschaltete Durchgänge: deren Ausgabe ist für dieses Preset das Original
 };
 
 struct LutDesc {
