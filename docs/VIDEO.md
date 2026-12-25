@@ -97,7 +97,11 @@ Gezeichnet mit `flag = 0` → Weg über die Ebenenoberfläche ohne Farbschlüsse
   Codec bzw. den Farbraumwandler in das 16-Bit-Format der Oberfläche; Rundung/Dithering dort
   nicht belegt.
 - UNVERIFIED: `SetState(STOP)`/`RUN` behält die Stream-Position.
-- Direkter Weg (`+0x30`, Primäroberfläche) und 640×180-Zeilenverdopplung: noch nicht portiert.
+- Direkter Weg (`+0x30`, Primäroberfläche): portiert (`AnimLayer::drawImageDirect`).
+- 640×180-Zeilenverdopplung: absichtlich nicht portiert, sie hätte keine Wirkung. Keines der 124 Videos
+  hat 640×180 (geprüft 2026-12-26 mit `ffprobe`; Vollbilder: 88 × 640×360, davon 81 Cinepak).
+- Blockiges Bild: steckt in den Videodateien. Stichprobe von 17 Vollbild-Videos (je ein Bild): Sprünge
+  an den 4×4-Blockgrenzen im Mittel meist 1,2- bis 1,8-mal so groß wie innerhalb der Blöcke.
 
 ## Vollbildobjekt `CSzene+0x5DC` (Intro-Videos, `CGame_PlayAnimWait`)
 Belegt an `CSzene_SetModal` `0x0044A330`, `CGame_LoadAnim` `0x0043FFB0`, `0x0044A360`,
