@@ -135,8 +135,8 @@ void Layer::setColor(int r, int g, int b) {
 }
 
 void Layer::applyImageColor(int r, int g, int b) {
-    // UNVERIFIED: BMP gibt das Bild +0x0C nach dem Anlegen der Oberfläche frei; ob der Slot-Aufruf
-    // dann ins Leere geht, ist nicht geprüft (kommt in den Daten bisher nicht vor)
+    // Original ruft den Slot +0x2C des Bilds +0x0C ohne Prüfung (0x004473E0). Bei BMP ist das Bild nach
+    // dem Anlegen der Oberfläche freigegeben; der Aufruf kommt im Spiel nicht vor (RANDFAELLE.md)
     if (kind != LayerKind::Tcc || !hasImage) return;
     tccColor = {r, g, b};
     if (tccRedecode(tccData, still, tccColor)) tcc.afterDecode(still);
@@ -177,7 +177,7 @@ bool Layer::isTransparentAt(int px, int py) const {
     const TccPlanes& p = planes();
     const long long i = static_cast<long long>(p.width) * dy + dx;
     auto at = [i](const std::vector<std::uint8_t>& v) -> std::uint8_t {
-        // UNVERIFIED: außerhalb des Puffers liest das Original fremden Speicher; hier 0
+        // Port-Schutz: der Punkt liegt im Bereichsrechteck = Bildrechteck, also immer im Puffer (RANDFAELLE.md)
         return i >= 0 && static_cast<std::size_t>(i) < v.size() ? v[static_cast<std::size_t>(i)] : 0;
     };
     if (p.hasAlpha()) return ((~at(p.alpha) & 0xFF) >> 7) != 0;

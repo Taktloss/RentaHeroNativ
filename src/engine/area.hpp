@@ -28,7 +28,7 @@ struct HitGrid {
     // orig: Rent-A-Hero.exe 0x004364C0 (ohne Bereichsprüfung; y < 360 durch HitTest)
     bool test(int x, int y) const {
         const int i = index(x, y);
-        return i >= 0 && i < kMarkLimit && cells[static_cast<std::size_t>(i)] != 0;  // UNVERIFIED: außerhalb
+        return i >= 0 && i < kMarkLimit && cells[static_cast<std::size_t>(i)] != 0;  // Grenzen: Port-Schutz (x < 640, y < 360 → Index ≤ 3599)
     }
 };
 

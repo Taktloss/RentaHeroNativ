@@ -32,7 +32,7 @@ inline std::uint16_t blend565(std::uint16_t d, unsigned r, unsigned g, unsigned 
 
 inline bool depthPass(const DepthTest* t, long long index) {
     if (!t || !t->map) return true;
-    if (index < 0 || index >= 640LL * 360) return false;  // UNVERIFIED: Lesen außerhalb der Karte
+    if (index < 0 || index >= 640LL * 360) return false;  // Port-Schutz, kommt nicht vor (RANDFAELLE.md)
     return t->map[static_cast<std::size_t>(index)] > t->z;
 }
 
@@ -61,7 +61,7 @@ void blitAlpha565(Surface565& s, const TccPlanes& p, std::size_t srcOff, int wid
         const long long base = lin(s, dstX, dstY + j);
         const long long dbase = static_cast<long long>(dstY + j) * 640 + dstX;
         for (int i = 0; i < width; ++i, ++k) {
-            if (k >= total) return;  // Original liest hier über das Bild hinaus (UNVERIFIED, kommt nicht vor)
+            if (k >= total) return;  // Port-Schutz, kommt nicht vor (RANDFAELLE.md)
             const unsigned a = p.alpha[k];
             if (a == 0 || !depthPass(depth, dbase + i)) continue;
             if (std::uint16_t* d = s.at(base + i)) *d = blend565(*d, p.rgb[0][k], p.rgb[1][k], p.rgb[2][k], a);

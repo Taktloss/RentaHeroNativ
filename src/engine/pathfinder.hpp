@@ -16,7 +16,7 @@ namespace rah {
 struct PathGrid {
     static constexpr int kCellsX = 160, kCellsY = 90;
     std::array<std::uint8_t, kCellsX * kCellsY> cells{};
-    // Port: Zugriffe außerhalb lesen im Original fremden Speicher – hier gesperrt (UNVERIFIED)
+    // Port-Schutz: außerhalb gesperrt. Kommt nicht vor: der Rand des Rasters ist immer gesperrt (RANDFAELLE.md)
     std::uint8_t at(int cx, int cy) const {
         const int i = cx * kCellsY + cy;
         return i >= 0 && i < kCellsX * kCellsY ? cells[static_cast<std::size_t>(i)] : 0x80;

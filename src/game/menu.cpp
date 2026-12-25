@@ -189,12 +189,12 @@ void GameMenu::buildPage() {
             activateLayerArea(buttonOn_);
         }
         const int delay = static_cast<int>(g_.mouseDelay);
-        // UNVERIFIED (Port): ohne Ausgabegerät gibt es keinen Audio-Manager – Regler dann bei 100
+        // orig: 0x00443C40 liest die globalen Lautstärken, auch ohne Tongerät
         AudioManager* au = g_.audio;
         enableKnob(sliderBack_[0], slider_[0], (delay * 5 - 500) * 0x14 / 0x76C);
-        enableKnob(sliderBack_[1], slider_[1], au ? au->musicVolume() : 100);
-        enableKnob(sliderBack_[2], slider_[2], au ? au->sfxVolume() : 100);
-        enableKnob(sliderBack_[3], slider_[3], au ? au->speechVolume() : 100);
+        enableKnob(sliderBack_[1], slider_[1], au ? au->musicVolume() : g_.musicVolume);
+        enableKnob(sliderBack_[2], slider_[2], au ? au->sfxVolume() : g_.sfxVolume);
+        enableKnob(sliderBack_[3], slider_[3], au ? au->speechVolume() : g_.speechVolume);
         scene_.enableInput();
         return;
     }
@@ -226,6 +226,10 @@ int GameMenu::dragSlider(Layer* knob) {
             if (knob == slider_[1]) au->setMusicVolume(p);
             else if (knob == slider_[2]) au->setSfxVolume(p);
             else if (knob == slider_[3]) au->setSpeechVolume(p);
+        } else {  // ohne Tongerät nur merken
+            if (knob == slider_[1]) g_.musicVolume = p;
+            else if (knob == slider_[2]) g_.sfxVolume = p;
+            else if (knob == slider_[3]) g_.speechVolume = p;
         }
         if (!ctx_.leftButtonDown || !ctx_.leftButtonDown()) break;  // GetAsyncKeyState(1)
         // PeekMessage(PM_REMOVE) → Translate/Dispatch (auch WM_COMMAND), dann Game_Idle

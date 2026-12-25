@@ -95,6 +95,9 @@ struct EngineGlobals {
     Rect subtitleRect{40, 424, 600, 475};
     // Audio-Manager g_Audio 0x0047BF10 (CSzene+0x5C4); nullptr = kein Ton
     AudioManager* audio = nullptr;
+    // Lautstärken 0…100 (Musik 0x0047BF7C, Effekte 0x0047BF78, Sprache 0x0047BF80), solange kein
+    // Audio-Manager da ist; sonst führt er sie
+    int musicVolume = 100, sfxVolume = 100, speechVolume = 100;
     // Sprach-Puffer 0x00481EB0 (gehört der Sprachausgabe, engine/speech)
     AudioBuffer* speechBuffer = nullptr;
     // Sprecher (0x00446660): Ebene 0x00481EA0, Modus 0x00481EE4, Bereich 0x00481EA4/0x00481EAC,

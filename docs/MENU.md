@@ -107,6 +107,9 @@ Nachricht verteilen und `Game_Idle`. Eingaben frei, Rückgabe p.
 - Namensdialog `IDD_FILENAME`: Position = Fenster-Client + (Platz.links − 2,
   Platz.oben + 0x36); Feld 0x3FF mit dem Bereichstext vorbelegt; OK schreibt höchstens
   29 Zeichen + NUL direkt in den Bereichstext. Abbrechen ändert nichts.
+  Vorlage: 151 × 12 Dialogeinheiten, Arial 10, kein Titel; das Feld (`ES_CENTER | ES_AUTOHSCROLL`,
+  `WS_EX_CLIENTEDGE`) füllt den Dialog. Unter Wine bei 96 dpi 302 × 23 Pixel. Beim Öffnen hat es den
+  Fokus und der Text ist markiert, die erste Taste ersetzt ihn also. Port: ebenso.
 
 ## Aufträge (`Save_Process`, Ende jedes `Game_Idle`, nicht bei offenem Menü)
 Siehe formats/savegame.md. Beim Start setzt WinMain Auftrag 3 (Neues Spiel → Intro

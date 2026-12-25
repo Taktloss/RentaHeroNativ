@@ -53,7 +53,7 @@ bool TccSprite::draw(Surface565& s, const TccPlanes& planes, Rect rect, int flag
         blitOpaque565(s, planes, rect.left, rect.top);
         return true;
     }
-    // UNVERIFIED (RENDERER.md): Tiefentest nur mit Tiefenkarte und Z ≥ 4
+    // orig: 0x0043AE90 – Tiefentest nur mit Tiefenkarte und Z ≥ 4 (vorzeichenlos)
     DepthTest dt{zmap ? zmap->data.data() : nullptr, z};
     const DepthTest* depth = (zmap && !zmap->data.empty() && z >= 4) ? &dt : nullptr;
 
@@ -81,7 +81,8 @@ bool TccSprite::draw(Surface565& s, const TccPlanes& planes, Rect rect, int flag
         width0 = w - clip.right - clip.left;
         height0 = h - clip.bottom - clip.top;
     }
-    if (width0 <= 0 || height0 <= 0) return true;  // UNVERIFIED: Original rechnet vorzeichenlos
+    if (width0 <= 0 || height0 <= 0) return true;  // 0: Original zeichnet ebenfalls nichts (0x0043A430);
+                                                    // < 0 liefe dort vorzeichenlos ins Leere, kommt nicht vor
     const std::size_t origin = static_cast<std::size_t>(w) * static_cast<std::size_t>(top0) +
                                static_cast<std::size_t>(left0);
     blitAlpha565(s, planes, origin, width0, height0, w - width0, rect.left, rect.top, depth);

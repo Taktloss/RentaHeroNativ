@@ -195,7 +195,8 @@ void A16Anim::setColor(const TccColorAdd& c, bool redecode) {
         decodeAt(ptr_, false);
         return;
     }
-    // UNVERIFIED: nach Next am Dateiende liest das Original hinter dem Puffer; hier nichts
+    // Nach Next am Dateiende läse das Original hinter dem Puffer (undefiniert); kommt im Spiel nicht vor
+    // (RANDFAELLE.md)
     if (ptr_ < TccHeader::kSize || ptr_ >= data_.size()) return;
     decodeAt(ptr_ - TccHeader::kSize, false);
 }

@@ -573,6 +573,9 @@ int run(int argc, char** argv) {
         if (audioOut) SDL_ResumeAudioStreamDevice(audioOut);
         else std::fprintf(stderr, "Ton: %s – stumm\n", SDL_GetError());
     }
+    g.musicVolume = opt.musicVol;
+    g.sfxVolume = opt.sfxVol;
+    g.speechVolume = opt.speechVol;
     // CSzene+0x5C4 = g_Audio; ohne Ausgabegerät kein Manager (Sprache dann über den Timer-Weg)
     std::unique_ptr<AudioManager> audio;
     if (audioOut || (opt.virtualClock > 0 && !opt.mute)) {
@@ -795,17 +798,32 @@ int run(int argc, char** argv) {
             return true;
         }
         const Surface565 backup = screen;
-        // UNVERIFIED: Größe des Dialogs (Ressource IDD_FILENAME nicht ausgewertet)
-        Rect box{slot.left - 2, slot.top + 0x36, slot.left - 2 + std::max(160, slot.right - slot.left + 4), slot.top + 0x36 + 22};
+        // IDD_FILENAME: 151×12 Dialogeinheiten, Arial 10, nur das Textfeld 0x3FF (ES_CENTER,
+        // WS_EX_CLIENTEDGE); unter Wine bei 96 dpi 302×23 Pixel (MENU.md)
+        const Rect box{slot.left - 2, slot.top + 0x36, slot.left - 2 + 302, slot.top + 0x36 + 23};
         std::string edit = text;
         bool done = false, ok = false;
+        // Der Dialog gibt dem Feld den Fokus und markiert den ganzen Text: die erste Taste ersetzt ihn
+        bool selected = !edit.empty();
+        const auto fill = [&](int l, int t, int r, int b, std::uint16_t c) {
+            for (int y = std::max(0, t); y < std::min(kScreenH, b); ++y)
+                for (int x = std::max(0, l); x < std::min(kScreenW, r); ++x) screen.row(y)[x] = c;
+        };
         SDL_StartTextInput(win);
         while (!done) {
             screen = backup;
-            for (int y = std::max(0, box.top); y < std::min(kScreenH, box.bottom); ++y)
-                for (int x = std::max(0, box.left); x < std::min(kScreenW, box.right); ++x)
-                    screen.row(y)[x] = (y == box.top || y == box.bottom - 1 || x == box.left || x == box.right - 1) ? 0x0000 : 0xFFFF;
-            if (helpFont.isOpen()) helpFont.textOut(screen, box.left + 4, box.bottom - 6, edit + "|", TextAlign::Left, 0x0000);
+            // vertiefter 3D-Rand (2 Pixel), weißes Feld
+            fill(box.left, box.top, box.right, box.bottom, 0xFFFF);
+            fill(box.left, box.top, box.right - 1, box.top + 1, 0x8410);
+            fill(box.left, box.top, box.left + 1, box.bottom - 1, 0x8410);
+            fill(box.left + 1, box.top + 1, box.right - 2, box.top + 2, 0x0000);
+            fill(box.left + 1, box.top + 1, box.left + 2, box.bottom - 2, 0x0000);
+            if (helpFont.isOpen()) {
+                const int w = helpFont.textWidth(edit), x = (box.left + box.right - w) / 2, y = box.top + 3;
+                if (selected) fill(x, y, x + w, y + helpFont.cellHeight(), 0x0010);  // Auswahl: dunkelblau
+                helpFont.textOut(screen, x, y + helpFont.ascent(), edit, TextAlign::Left, selected ? 0xFFFF : 0x0000);
+                if (!selected) fill(x + w, y, x + w + 1, y + helpFont.cellHeight(), 0x0000);  // Schreibmarke
+            }
             showScreen();
             SDL_Event ev;
             if (!SDL_WaitEvent(&ev)) break;
@@ -814,10 +832,14 @@ int run(int argc, char** argv) {
                 break;
             }
             if (ev.type == SDL_EVENT_TEXT_INPUT) {
+                if (selected) edit.clear();
+                selected = false;
                 for (char c : utf8ToCp1252(ev.text.text))
                     if (edit.size() < 29) edit.push_back(c);  // cchMax 30
             } else if (ev.type == SDL_EVENT_KEY_DOWN) {
-                if (ev.key.key == SDLK_BACKSPACE && !edit.empty()) edit.pop_back();
+                if (selected && (ev.key.key == SDLK_BACKSPACE || ev.key.key == SDLK_DELETE)) edit.clear(), selected = false;
+                else if (ev.key.key == SDLK_BACKSPACE && !edit.empty()) edit.pop_back();
+                else if (ev.key.key == SDLK_LEFT || ev.key.key == SDLK_RIGHT || ev.key.key == SDLK_HOME || ev.key.key == SDLK_END) selected = false;
                 else if (ev.key.key == SDLK_RETURN || ev.key.key == SDLK_KP_ENTER) done = ok = true;
                 else if (ev.key.key == SDLK_ESCAPE) done = true;
             }

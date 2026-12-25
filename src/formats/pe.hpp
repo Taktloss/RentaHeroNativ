@@ -40,8 +40,7 @@ struct MonoCursor {
 };
 
 // LoadCursorA(hInstance, MAKEINTRESOURCE(group)): RT_GROUP_CURSOR → RT_CURSOR.
-// UNVERIFIED: Auswahl bei mehreren Einträgen (die Gruppen der EXE haben je genau einen 32×32-Eintrag;
-// hier: erster 1-Bit-Eintrag).
+// Alle elf Zeigergruppen der EXE (149…159) haben genau einen Eintrag (32×32, 1 Bit): nichts auszuwählen.
 std::optional<MonoCursor> loadCursor(const PeResources& pe, std::uint32_t group);
 
 }  // namespace rah

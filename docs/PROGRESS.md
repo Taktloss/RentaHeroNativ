@@ -484,5 +484,8 @@
   gefunden.
 - 2026-12-25: Port-Korrektur `--fix-monastery-load` / `FixMonasteryLoad` (Standard aus): Laden beim ersten
   Klosterbesuch bleibt der erste (loc06.md).
+- 2026-12-25: letzte 20 `UNVERIFIED`-Stellen geprüft (RANDFAELLE.md): 15 geklärt, 5 zu Tonhardware nicht
+  belegbar. **Port-Fehler behoben:** Klick auf die oberste Bildzeile oder den linken Rand hielt das Spiel
+  sekundenlang an (Vergleich ohne statt mit Vorzeichen). Namensdialog und Regler ohne Tongerät angeglichen.
 - Nächste Schritte: Startmenü und Windows-Build auf echtem Windows 10/11 testen (Nutzer);
   Spielmenü im Fenster prüfen (Regler ziehen, Namenseingabe).

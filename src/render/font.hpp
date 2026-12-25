@@ -57,7 +57,8 @@ void drawAreaText(const Font& font, Surface565& s, const Area& a, int x, int y);
 // DrawTextA(…, 0x15 = DT_CENTER | DT_VCENTER | DT_WORDBREAK), transparenter Hintergrund, ohne
 // DT_NOCLIP (am Rechteck abgeschnitten). DT_VCENTER wirkt nur mit DT_SINGLELINE → Text oben.
 // Zeilen an CR/LF/CRLF, Umbruch an Leerzeichen; ein zu langes Wort bleibt ungebrochen.
-// UNVERIFIED: Feinheiten des GDI-Umbruchs (mehrere Leerzeichen, Tabs – in den Daten nicht vorhanden)
+// Tabs, mehrere Leerzeichen und Leerzeichen am Zeilenrand (GDI-Feinheiten) sind nicht nachgebildet: Keiner
+// der 17 Hilfetexte enthält sie (RANDFAELLE.md).
 void drawTextWordBreak(const Font& font, Surface565& s, const Rect& r, std::string_view cp1252, std::uint16_t color);
 // Zeilen wie drawTextWordBreak (für Tests)
 std::vector<std::string> wrapText(const Font& font, std::string_view cp1252, int width);

@@ -38,7 +38,8 @@ void pathUnblockRect(PathGrid& grid, int x1, int y1, int x2, int y2) {
 
 PathFinder::PathFinder(PathGrid& grid, const ZMap& map)
     : grid_(grid), map_(map), pool_(kPool), list_(kPool) {
-    // Knoten 0 wird nie beschrieben; malloc-Inhalt laut PATHFINDING.md 0xCD (UNVERIFIED)
+    // Knoten 0 wird nie beschrieben; _malloc (0x0044FF20) ist die Debug-CRT und füllt den Block mit dem
+    // Byte an 0x00476F5E = 0xCD (0x00450351)
     pool_[0].g = static_cast<std::int32_t>(0xCDCDCDCDu);
     cellsX_ = ZMap::kWidth / 4;
     cellsY_ = ZMap::kHeight / 4;
