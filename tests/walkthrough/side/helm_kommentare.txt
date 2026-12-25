@@ -1,0 +1,28 @@
+# nach: 32_schiff
+# Nebenweg: Geheimraum mit falschem Gegenstand; nach dem Ablegen des Helms gibt es kein Zurück
+click 100_WayBack
+wait
+click 099_Wald
+wait
+click S58_Dragon
+wait
+click S58_Dragon
+wait
+click S93_Huette
+wait
+click S95_WindowN
+wait
+expect scene 27 96
+item 24
+wait
+expect said INVENT024
+item 5
+wait
+expect flag 0x40BC 1
+look S96_ExitTo95 096_ROD_26
+expect scene 27 96
+save he
+load he
+click S96_Helm
+wait
+expect scene 25 105

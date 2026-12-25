@@ -1,0 +1,64 @@
+# nach: 14_hut_hand
+# Nebenweg: beim Ring-Gespräch zu lange gewartet: Ranama dreht sich wieder um (Loc06, Ereignis 20); zweiter Versuch; danach kein Kloster mehr
+click S58_To57
+wait
+click S57_Kanal
+wait
+click 053_DoorTo52
+wait
+click 052_DoorTo49
+wait
+click 049_DoorTo47
+wait
+click 047_Ladder
+wait
+click 046_Lift
+wait
+click 007b_Treppe
+wait
+click GliderLayer
+wait
+click 008_Raus
+wait
+click S113_To30
+wait
+click S31_To30_113
+wait
+click S113_To8
+wait
+click GliderLayer
+wait
+click 008_Kloster
+wait
+click S26_Exit
+wait
+click GliderLayer
+wait
+click 008_Kloster
+wait
+click S26_Ranama
+wait
+expect scene 6 27
+click S27_RanTalkRing
+wait
+click S27_RanTalkRing
+wait
+click S27_RanTalkRing
+wait
+sleep 5000
+wait
+expect noitem 14
+expect said 027_RAN_08
+expect flag 0x3EEC 3
+click S27_RanTalkRing
+wait 200
+click S27_RanSchautRing
+wait
+expect item 14
+click GliderLayer
+wait
+look 008_Kloster 008_ROD_01
+expect scene 1 8
+click 008_Office
+wait
+expect scene 1 7

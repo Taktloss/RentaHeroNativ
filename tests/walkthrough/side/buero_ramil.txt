@@ -1,0 +1,15 @@
+# nach: 02_loui
+# Nebenweg: Tür, Zeitung und Fass, während Ramil im Büro sitzt (Loc04, Ansicht BgRamTalk)
+click 009_Lift
+wait
+click 007b_Treppe
+wait
+click 007a_Tuer
+wait
+expect scene 4 6
+look 006_DoorRamil 006_RAM_02 006_ROD_12
+look 006_NewsRamil 006_ROD_27
+look 006_FassRamil 006_ROD_26
+click RamTalk
+wait
+look 006_DoorRamil 006_RAM_02 006_ROD_12

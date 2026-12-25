@@ -1,0 +1,78 @@
+# nach: 04_kanal
+# Nebenweg: Loc03/Loc02 abseits der Hauptlinie – Wachen zur Rede stellen (Säbelfrau, 0x3ECC),
+# Gäste, Sancho solange der Fremde da ist (0x3EAC), Sanchos Ohr (0x3EB0), Brust und Bier des Fremden
+look KanalTalk 046_ROD_07
+click 046_Lift
+wait
+click 007b_Treppe
+wait
+click GliderLayer
+wait
+click 008_Kneipe
+wait
+expect scene 3 12
+look S12_Bridge 012_ROD_03
+look S12_Schild 012_ROD_01
+look S12_Pflanze 012_ROD_02
+look S12_SabGlider 012_ROD_04|012_ROD_05
+look S12_Rab1Talk 012_ROD_06 012_RA1_03 012_RA2_03 012_RA1_04 012_RA1_05 012_RA1_06 012_RA2_05 012_ROD_07 012_SAB_01 012_ROD_08
+expect flag 0x3ECC 1
+sleep 20000
+wait
+save kn12
+load kn12
+click S12_To13
+wait
+expect scene 2 13
+save kn13
+load kn13
+click S0013_To1013
+wait
+expect scene 2 1013
+look S1013_Gast1 013_ROD_01|013_ROD_02|013_ROD_03|013_ROD_04
+look S1013_Gast2 013_ROD_01|013_ROD_02|013_ROD_03|013_ROD_04
+sleep 40000
+save kn1013
+load kn1013
+click S1013_San
+wait
+expect scene 2 14
+look S0014_Sancho 014_ROD_01 014_SAN_02
+look S0014_Sancho 014_ROD_11 014_SAN_11 014_ROD_12 014_SAN_12
+expect flag 0x3EAC 3
+look S0014_Sancho 014_ROD_13 014_SAN_13
+look S0014_SanchosOhr 014_ROD_14 014_SAN_14 014_ROD_15
+look S0014_SanchosOhr 014_ROD_14 014_SAN_14 014_ROD_15
+expect flag 0x3EB0 3
+look S0014_SanchosOhr 014_SAN_16
+click S0014_To1013
+wait
+click S1013_To0013
+wait
+click S0013_To2013
+wait
+expect scene 2 2013
+save kn2013
+load kn2013
+click S2013_To0013
+wait
+expect scene 2 13
+click S0013_To2013
+wait
+click S2013_Fremder
+wait
+expect scene 2 15
+click S0015_FremderBrust
+wait
+click S0015_FremderBrust     # 0x3EBC startet bei 1
+wait
+expect flag 0x3EBC 3
+click S0015_Bier
+wait
+expect flag 0x3EB8 2
+click S0015_Bier
+wait
+expect flag 0x3EB8 3
+click S0015_To2013A
+wait
+expect scene 2 2013

@@ -1,0 +1,18 @@
+# nach: 13_gehirn
+# Nebenweg: Schädel und Lichtung, nachdem die Aasfresser den Piraten geholt haben; der Drache lässt nicht mehr nach 59
+look S60_Mouth 060_ROD_09
+look S60_Ear 060_ROD_09
+save p60
+load p60
+click S60_To59
+wait
+look S59_Wall 059_ROD_08
+save p59
+load p59
+click S59_To58
+wait
+look S58_To59 058_DRA_34 058_ROD_35
+expect scene 16 58
+look S58_Dragon 058_ROD_18 058_DRA_18
+save p58
+load p58

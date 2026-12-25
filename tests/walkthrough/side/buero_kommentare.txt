@@ -1,0 +1,70 @@
+# nach: start
+# Nebenweg: alle Kommentare im Büro (Loc04/S6), am Schreibtisch und stehend; Smashville 1/7, 1/1007, 1/9
+wait
+expect scene 4 6
+look 006_Desktop 006_ROD_03
+look 006_Desktop 006_ROD_04
+look 006_Eber 006_ROD_06
+look 006_Eber 006_ROD_07
+look 006_Kiste 006_ROD_10
+look 006_Elefant 006_ROD_08
+look 006_Elefant 006_ROD_09
+look 006_News 006_ROD_27
+look 006_Fass 006_ROD_26
+look 006_Lade2 006_ROD_28
+look 006_Lade3 006_ROD_29
+look 006_Lade4 006_ROD_30
+look 006_Kasten 006_ROD_11
+look 006_Eber 006_ROD_06|006_ROD_07
+look 006_Elefant 006_ROD_08|006_ROD_09
+look 006_News 006_ROD_27
+save buero
+load buero
+click 006_Desktop
+wait
+clickxy 320 400
+wait
+click 006_Door
+wait
+expect scene 1 7
+look 007a_Pflanze 007_ROD_05
+look 007a_Schild 007_ROD_02|007_ROD_03|007_ROD_04
+save sm7
+load sm7
+click 007a_Treppe
+wait
+expect scene 1 1007
+look 007b_Pflanze 007_ROD_05
+look 007b_Schild 007_ROD_02|007_ROD_03|007_ROD_04
+save sm1007
+load sm1007
+click 007b_Lift
+wait
+expect scene 1 9
+look 009_Pflanze 009_ROD_03
+look 009_SchildLinks 009_ROD_01
+look 009_SchildRechts 009_ROD_02
+look 009_Klingel 009_ROD_05
+look 009_Besen 009_ROD_04
+save sm9
+load sm9
+click 009_Tuer
+wait
+expect scene 5 10
+look S10_Desk 010_ROD_04
+look S10_Flowers1 010_ROD_05
+look S10_Flowers2 010_ROD_06
+look S10_Kitchen 010_ROD_07
+look S10_Truhe 010_ROD_08
+look S10_KastenLinks 010_ROD_09
+look S10_KastenRechts 010_ROD_10
+look S10_Ofen 010_ROD_11
+look S10_Krug 010_ROD_12
+save loui
+load loui
+click S10_Exit
+wait
+expect scene 1 9
+click 009_Tuer
+wait
+expect scene 5 10

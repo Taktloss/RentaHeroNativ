@@ -1,0 +1,75 @@
+# nach: 21_bohrer
+# Nebenweg: Jasmin auf dem Baum (10/40): Rufe, Stroh hinlegen und wieder nehmen, Gegenstände zu früh, jede Stufe gespeichert und geladen
+click S81_To79
+wait
+click S79_To78
+wait
+click S78_To77
+wait
+click S77_To74
+wait
+click S74_To71
+wait
+click S71_To69
+wait
+click S69_To68
+wait
+click S68_To67
+wait
+click S38_To37
+wait
+click S37_To40
+wait
+expect scene 10 40
+item 26
+wait
+expect said INVENT026
+click S40_Baum
+sleep 90000         # Jasmin ruft, solange das Gespräch nicht begonnen hat (0x3F50 < 2)
+wait
+expect said 040_JAS_01
+click S40_Baum
+wait
+click S40_Baum
+wait
+click S40_Baum
+wait
+click S40_Baum
+wait
+expect flag 0x3F54 1
+look S40_Baum 040_ROD_05 040_JAS_05 040_ROD_18
+expect flag 0x3F54 1
+look S40_Root 040_ROD_18
+save t1
+load t1
+item 26
+wait
+expect said INVENT026
+item 15
+wait
+expect flag 0x3F54 2
+save t2
+load t2
+look S40_Straw 040_ROD_09
+expect flag 0x3F54 1
+expect item 15
+item 15
+wait
+expect flag 0x3F54 2
+item 26
+wait
+expect flag 0x3F54 3
+save t3
+load t3
+look S40_Baum 040_ROD_07 040_JAS_07
+click S40_FireLoops
+wait
+expect flag 0x3F54 4
+save t4
+load t4
+look S40_Baum 040_ROD_06 040_JAS_06
+click S40_Necklace
+wait
+expect item 16
+save t5
+load t5

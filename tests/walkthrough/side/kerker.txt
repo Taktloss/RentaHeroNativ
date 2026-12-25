@@ -1,0 +1,32 @@
+# nach: 16_endavin
+# Nebenweg: Kerker 30/34: Kommentare und erste Gesprächsreihe mit Jasper vor dem Blick durchs Fenster; Gespräch in 28/35 bis zum Ende
+click S33_Pirate1
+wait
+click S33_Pirate1
+wait
+click S33_Krug1
+wait
+expect scene 30 34
+look S34_Door 034_JAS_12
+look S34_Ring1 034_JAS_16
+look S34_Ring2 034_JAS_17
+look S34_Plate 034_JAS_15
+look S34_Straw 034_JAS_13
+look S34_JasStehTalk 034_ROD_02 034_JAS_02
+look S34_JasStehTalk 034_ROD_03 034_JAS_03
+look S34_JasStehTalk 034_ROD_04|034_ROD_05|034_ROD_06
+look S34_JasStehTalk 034_ROD_04|034_ROD_05|034_ROD_06
+look S34_JasStehTalk 034_ROD_04|034_ROD_05|034_ROD_06
+look S34_JasStehTalk 034_ROD_04|034_ROD_05|034_ROD_06
+save ke34
+load ke34
+click S34_Window
+wait
+expect scene 28 35
+sleep 150000
+expect said 035_CAP_01 035_FRE_05 035_CAP_06 035_FRE_06 035_FRE_07
+wait 100
+click S35_To34_2
+wait
+expect scene 30 34
+look S34_JasStehTalk 034_ROD_07

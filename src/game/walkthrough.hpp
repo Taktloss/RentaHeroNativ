@@ -10,6 +10,7 @@
 #include <functional>
 #include <map>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace rah {
@@ -29,6 +30,9 @@ public:
     Status onIdle(GameContext& ctx);
     // Aus pumpMessage: liegt eine Eingabe an, wird sie ausgeführt → true (= eine Nachricht)
     bool takeInput(GameContext& ctx);
+
+    // Aus GameContext::onSpeech: ein Satz wurde gestartet (für `expect said`)
+    void onSpeech(std::string_view name, bool found);
 
     // Spiel hat sich beendet: Erfolg nur, wenn der laufende Befehl `end` ist (danach nichts mehr)
     Status onQuit();
@@ -54,6 +58,7 @@ private:
     struct Input {
         enum Kind { None, Click, MouseMove, Key } kind = None;
         int x = 0, y = 0, vk = 0;
+        bool skip = false;  // überspringt nur Sprache/Sequenz
     };
 
     bool ready(GameContext& ctx) const { return notReady(ctx).empty(); }
@@ -74,6 +79,10 @@ private:
     std::uint32_t readySince_ = 0;  // seit wann ununterbrochen bereit
     bool wasReady_ = false;
     int itemPhase_ = 0;
+    std::vector<std::string> said_;  // Sätze seit der letzten Eingabe
+    bool skipping_ = false;          // `skipping on`: Sprache/Sequenzen wegklicken
+    std::uint32_t lastSkip_ = 0;
+    bool spoken(const std::string& pattern) const;
     // save/load: Zustand beim Speichern, nach dem Laden verglichen
     struct Snapshot {
         int location = -1, scene = -1;

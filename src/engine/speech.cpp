@@ -60,7 +60,8 @@ bool Speech::load(const DataPaths& paths, const std::optional<FoundFile>& ger, s
     if (ger) {
         if (const auto data = ger->read()) text_ = IniFile(*data).getString("SPEECH", name, "NULL", 0x400);
     }
-    if (text_ == "NULL") {
+    found_ = text_ != "NULL";
+    if (!found_) {
         char buf[0x400];
         std::snprintf(buf, sizeof buf, "Sorry, but Speech [%.*s] not found...", static_cast<int>(name.size()),
                       name.data());

@@ -1,0 +1,37 @@
+# nach: 24_cynthia
+# Nebenweg: nachts nach Westen: Waldweg 19/101 statt 19/68, kein Durchkommen nach Esragoth; Kanal bei Nacht verschlossen
+click S91_Wald
+wait
+click S42_To37
+wait
+expect scene 10 37
+save n37
+load n37
+click S37_To38
+wait
+click S38_To68
+wait
+expect scene 19 101
+expect said 101_ROD_01
+look S101_To69 101_ROD_02
+expect scene 19 101
+sleep 60000
+wait
+save n101
+load n101
+click S68_To67
+wait
+expect scene 10 38
+click S38_To57
+wait
+expect scene 15 57
+click S57_Kanal
+wait
+expect scene 7 53
+expect flag 0x3F04 1
+look 053_DoorTo52 053_ROD_01
+click 053_DoorTo57
+wait
+expect scene 15 57
+save n57
+load n57

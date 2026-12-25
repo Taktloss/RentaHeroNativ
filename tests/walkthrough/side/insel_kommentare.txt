@@ -1,0 +1,80 @@
+# nach: 27_flug
+# Nebenweg: Insel (26/93), Hütte (27/95) und Geheimraum (27/96): alle Kommentare, vorzeitig gehen, Megophias' Auge
+look S93_Meer 093_ROD_03
+look S93_Wald 093_ROD_04
+save i93
+load i93
+click S93_Huette
+wait
+expect scene 27 95
+look S95_WindowW 095_ROD_01
+look S95_WindowE 095_ROD_01
+look S95_WindowN 095_ROD_01
+look S95_WindowN 095_ROD_02
+look S95_Chair 095_ROD_03
+save i95
+load i95
+click S95_Floor
+wait
+click S95_Floor
+wait
+click S95_WindowN
+wait
+expect scene 27 96
+look S96_ExitTo95 096_MEG_26
+expect scene 27 96
+look S96_Anlagen 096_MEG_23
+look S96_Eye 096_ROD_24 096_MEG_24
+save i96
+load i96
+click S96_Megophias
+wait
+click S96_Megophias
+wait
+click S96_Megophias
+wait
+click S96_Megophias
+wait
+click S96_Megophias
+wait
+click S96_Megophias
+wait
+click S96_Megophias
+wait
+click S96_Megophias
+wait
+click S96_Megophias
+wait
+click S96_Megophias
+wait
+click S96_Megophias
+wait
+click S96_Megophias
+wait
+click S96_Megophias
+wait
+click S96_Megophias
+wait
+click S96_Megophias
+wait
+look S96_Steckkontakt 096_ROD_25 096_MEG_25
+click S96_Megophias
+wait
+expect flag 0x4098 1
+save i96b
+load i96b
+click S96_ExitTo95
+wait
+click S95_ExitTo93
+wait
+click S93_To98
+wait
+expect scene 26 98
+item 9
+wait
+expect said 098_ROD_02
+item 11
+wait
+expect said 098_ROD_02
+save i98
+load i98

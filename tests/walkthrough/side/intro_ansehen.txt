@@ -1,0 +1,10 @@
+# nach: intro
+# Nebenweg: Intro ohne Eingabe – Loc40/S114, Gleiter (Loc35), Teil 2, Drachenhöhle (Loc37, der Held
+# geht nach zwei Aufforderungen selbst hinein), Loc40/S116, dann erster Tag im Büro
+sleep 420000
+wait
+expect said 016_SPR_01 016_SPR_02 016_SPR_03 021_SPR_01 021_SPR_02 023_SPR_01 024_ST2_01
+expect said 001_ROD_01 001_ROD_02 001_ROD_03 011_ROD_01 011_ROD_02 011_ROD_03 011_ROD_04
+expect said 003_ROD_01 003_ROD_02 003_ROD_03 003_PRI_05 003_PRI_06 004_PRI_01
+expect scene 4 6
+expect noitem 1

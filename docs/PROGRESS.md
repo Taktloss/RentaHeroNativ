@@ -477,6 +477,10 @@
   - Danach erledigt: Schalter `--timer-thread original` / `TimerThread` (TIMING.md; mit
     ThreadSanitizer geprüft, Kapitel 1–2 in Echtzeit); Lade-/Speicherfehler als Einblendung (MENU.md);
     Schalter der Kommandozeile überschreiben `launcher.ini` nicht mehr.
+- 2026-12-25: v0.1.2 veröffentlicht. **Nebenwege** (WALKTHROUGH.md): 39 statt 3 Skripte, darunter das
+  Intro (Loc35/37/40), alle Kommentare, falsche Lösungen, unvollständige Verkleidung in Loc28 und
+  Speichern/Laden in fast jeder Szene. Neue Befehle `expect said`, `look`, `skipping`; `--skip` spielt das
+  ganze Spiel mit weggeklickter Sprache. Zeilenabdeckung der Schauplätze 78 % → 98 %. Kein Port-Fehler
+  gefunden.
 - Nächste Schritte: Startmenü und Windows-Build auf echtem Windows 10/11 testen (Nutzer);
-  Spielmenü im Fenster prüfen (Regler ziehen, Namenseingabe); weitere Nebenwege
-  (Gespräche abseits der Hauptlinie, Verkleidung mit unvollständigen Teilen in Loc28).
+  Spielmenü im Fenster prüfen (Regler ziehen, Namenseingabe).

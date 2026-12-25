@@ -18,7 +18,8 @@ Rückgabe 0 = Skript fertig, 3 = Fehler (Meldung mit Zeilennummer auf stderr).
 ## Vorgespulte Uhr `--virtual-clock <ms>`
 `timeGetTime()` liefert eine Spielzeit, die je Game_Idle um `ms` weiterläuft; es wird nicht
 gewartet. Der Mischer wird im Gleichschritt aufgerufen (22050 Hz, ohne Audiogerät), Sprache und
-Musik enden also zur richtigen Spielzeit. Ein ganzes Kapitel läuft so in Sekundenbruchteilen.
+Musik enden also zur richtigen Spielzeit. Mit `--hidden` wird das Bild nicht an die Grafikkarte übergeben
+(bremst sonst parallele Läufe); `shot`, `--dump` und `--shot` funktionieren weiter. Ein ganzes Kapitel läuft so in Sekundenbruchteilen.
 Unterschied zum echten Spiel: feste Bildzeit statt ungebremster Schleife (TIMING.md) – die
 Takt-Stufen sehen also immer dasselbe Raster.
 
@@ -34,6 +35,9 @@ Takt-Stufen sehen also immer dasselbe Raster.
 | `key <VK>` | Taste (`WM_KEYDOWN`) |
 | `expect scene <Loc> <Szene>` / `item <ID>` / `noitem <ID>` / `flag <Offset> <Wert>` / `area <Bereich>` | Prüfung, sonst Abbruch |
 | `shot <datei.ppm>` | Bildschirm speichern |
+| `expect said <Satz…>` | alle genannten Sätze wurden seit der letzten Eingabe gestartet (Schlüssel der GER-Datei; Alternativen mit `\|`, `?` = ein beliebiges Zeichen) |
+| `look <Bereich> <Satz…>` | Kurzform: `click`, `wait`, `expect said` |
+| `skipping on\|off` | Sprache und Sequenzen wegklicken (siehe unten) |
 | `areas` | anklickbare Bereiche und Gegenstände ausgeben (zum Erkunden) |
 | `save [Name]` / `load [Name]` | über den Spielstand-Auftrag wie das Spielmenü (`g_SaveRequest` 2/1, Datei `Walk_<Name>.rah` im Spielstandordner); `load` vergleicht danach Szene, Gegenstände (als Menge) und Flags ab `0x3E80` mit dem Stand beim Speichern. Szene/Gegenstände abweichend → Fehler, Flags → nur Meldung. Ohne aktiven Helden wird übersprungen (Original sperrt dort das Speichern) |
 | `note <Text>` | nur Ausgabe |
@@ -59,11 +63,63 @@ vorher gespielt wird; dann folgt der Nebenweg. Rückgabe 3, wenn einer fehlschl�
 
 | Skript | nach | geprüft |
 |---|---|---|
-| `drache_versperrt.txt` | 09 | Drache lässt ohne Tagesgespräch nicht nach 59 (`0x3FB8` bleibt 0) |
-| `gegenstand_falsch.txt` | 12 | Blatt (6) ohne Ereignis in 10/44 und 10/38: nur Beschreibung, nichts ändert sich |
-| `endkampf_falscher_helfer.txt` | 33 | Jasmin/Ranama (Nummer 0) setzen `0x4090` auf 1 zurück; richtige Reihenfolge danach führt zum Abspann |
+| `intro_ansehen.txt` | intro | Intro ohne Eingabe – Loc40/S114, Gleiter (Loc35), Teil 2, Drachenhöhle (Loc37, der Held geht nach zwei Aufforderungen selbst hinein), Loc40/S116, dann erster Tag im Büro |
+| `intro_spielen.txt` | intro | Intro mit Eingaben – Teil 1 wegklicken, Blaster in Loc35 benutzen, Gleiter und Höhle in Loc37 |
+| `buero_kommentare.txt` | start | alle Kommentare im Büro (Loc04/S6), am Schreibtisch und stehend; Smashville 1/7, 1/1007, 1/9 |
+| `buero_ramil.txt` | 02 | Tür, Zeitung und Fass, während Ramil im Büro sitzt (Loc04, Ansicht BgRamTalk) |
+| `kanalwesen_ohne_sack.txt` | 02 | Kanalwesen, bevor der Sack abgelegt ist (0x3E9C = 0): Stufe 1 → 2, danach nur Kommentar; der Kanal bleibt versperrt |
+| `loui_ohne_ramil.txt` | 02 | zuerst zum Fremden in die Kneipe, ohne Ramil im Büro zu treffen (0x3E84 = 1) – Louis springt in Stufe 8 direkt zum Gang (Original: Durchfall 8 → 9) |
+| `endavin_ohne_teile.txt` | 04 | Busch vor Endavin (Loc28/S31) ohne Teile der Verkleidung: drei Stufen (0x40E8) |
+| `kloster_ohne_ring.txt` | 04 | Kloster (Loc06) vor dem Ring (0x3E8C = 0) |
+| `kneipe_gespraeche.txt` | 04 | Loc03/Loc02 abseits der Hauptlinie – Wachen zur Rede stellen (Säbelfrau, 0x3ECC), Gäste, Sancho solange der Fremde da ist (0x3EAC), Sanchos Ohr (0x3EB0), Brust und Bier des Fremden |
+| `kneipe_nach_angriff.txt` | 05 | nach dem Piratenangriff – die Gäste erzählen in zwei Stufen (0x3EA4 1 → 3), danach nur Zufallssätze; Sancho bekommt Gegenstand 13 zurück |
+| `gegenstand13_im_kanal.txt` | 06 | Gegenstand 13 nach dem Vertreiben des Kanalwesens: in 1/7 nur Beschreibung, in 1/46 Kommentar |
+| `loui_nach_angriff.txt` | 06 | Louis nach dem Piratenangriff (0x3EC8): Stufen 4…9, Gang durchs Büro (0x3EE4), Zufallssätze |
+| `kanal_alle_raeume.txt` | 07 | alle Räume des Kanals (Loc07 47…56) in beide Richtungen, Kurbel ohne Seil, Gitter rütteln, der Pirat schaut in 51 herein (0x3F08) |
+| `wald_kommentare.txt` | 07 | Kommentare und Wege im Pilzwald (Loc10); das Mädchen in fünf Stufen, danach klaut Rodrigo vergeblich das Springseil |
+| `drache_versperrt.txt` | 09 | ohne das Tagesgespräch lässt der Drache Rodrigo nicht nach 59 (Loc16, Ereignis 2) |
+| `schlucht.txt` | 09 | Schlucht 15/57, solange der Pirat noch nicht weg ist: hineinschauen |
+| `lichtung_schaedel.txt` | 10 | Kommentare an der Lichtung 17/59, am Schädel 17/60 und im Schädel 18/61; Pilz (8) am Gehirn |
+| `gegenstand_falsch.txt` | 12 | Gegenstände an der falschen Stelle – nur Beschreibung (CGame_DescribeItem), nichts ändert sich |
+| `gehirn_rauch.txt` | 12 | nach der Säure noch einmal durchs Ohr hinaus (wartet auf den Rauch), dann zurück zum Kiefer |
+| `nach_dem_piraten.txt` | 13 | Schädel und Lichtung, nachdem die Aasfresser den Piraten geholt haben; der Drache lässt nicht mehr nach 59 |
+| `endavin_unvollstaendig.txt` | 14 | Busch vor Endavin mit unvollständiger Verkleidung (1, 3, 4 ohne 14); jedes Teil kommentiert, keine Verkleidung |
+| `gleiter_schlucht.txt` | 14 | mit dem Gleiter direkt in die Schlucht (Karte 31/113 → 15/57), von dort in den Kanal: das Gitter ist wieder unten |
+| `ring_verpasst.txt` | 14 | beim Ring-Gespräch zu lange gewartet: Ranama dreht sich wieder um (Loc06, Ereignis 20); zweiter Versuch; danach kein Kloster mehr |
+| `endavin_verkleidet.txt` | 15 | Verkleidung an- und ausziehen, als Pirat vor dem Tor, Gasse 28/32 und Kneipe 29/33 mit allen Kommentaren, zurück in den Busch |
+| `kerker.txt` | 16 | Kerker 30/34: Kommentare und erste Gesprächsreihe mit Jasper vor dem Blick durchs Fenster; Gespräch in 28/35 bis zum Ende |
+| `jasmin_wege.txt` | 17 | mit Jasmin im Wald: jeder falsche Weg aus 10/37 und 10/38 wird abgelehnt, auch der Rückweg aus 19/68; Zwergentor 19/69 vor dem Gespräch |
+| `bibliothek.txt` | 18 | Bibliothek 20/70: vorzeitig gehen (Tharain ruft zurück), nach Gesprächsende zurück durchs Tor; Jasmin an der Kette nach dem Laden |
+| `bergwerk_kommentare.txt` | 19 | Bergwerk (Loc21): alle Wände, alle Wege 71…80, Hebel ohne Wirkung, Werkzeug an der falschen Stelle, heißer Leuchtstein |
+| `bohrer_weiche.txt` | 20 | Bohrer mit falsch gestellter Weiche: fährt aus 73 und 79 los und kommt zurück; aus 76 zurück nach 73; Bohren nach dem Ende |
+| `baum_stroh.txt` | 21 | Jasmin auf dem Baum (10/40): Rufe, Stroh hinlegen und wieder nehmen, Gegenstände zu früh, jede Stufe gespeichert und geladen |
+| `kristalle_falsch.txt` | 22 | Kristallrätsel (22/1081): falsche Reihenfolge bleibt ungelöst, Kristalle wieder herausnehmen, mit eingesetzten Kristallen hinaus und zurück |
+| `cynthia_haus.txt` | 23 | Cynthias Haus (14/90): alle Kommentare, Blumen, Kamin, Klappbett (0x3F8C 1 → 3), Rückkehr vom Brunnen |
+| `nacht_waldweg.txt` | 24 | nachts nach Westen: Waldweg 19/101 statt 19/68, kein Durchkommen nach Esragoth; Kanal bei Nacht verschlossen |
+| `insel_kommentare.txt` | 27 | Insel (26/93), Hütte (27/95) und Geheimraum (27/96): alle Kommentare, vorzeitig gehen, Megophias' Auge |
+| `brunnen_nach_flug.txt` | 29 | Brunnen nach dem ersten Flug (Stufe 4) |
+| `hafen_kommentare.txt` | 29 | Hafen (Loc08) mit allen Kommentaren, Sabrina in jeder Stufe, Boot ohne Fahne |
+| `schiff_kommentare.txt` | 31 | Piratenschiff (Loc23/Loc24): Kiste hin und her, Tür rütteln, Kajüte mit allen Kommentaren, Treppe ohne Helm; nach der Flucht im Hafen |
+| `helm_kommentare.txt` | 32 | Geheimraum mit falschem Gegenstand; nach dem Ablegen des Helms gibt es kein Zurück |
+| `endkampf_falscher_helfer.txt` | 33 | falscher Helfer im Endkampf (Jasmin = Nummer 0) setzt die Reihenfolge auf 1 zurück (Loc25 attack: 0x4090 = 1), danach geht es mit der richtigen Reihenfolge trotzdem zu Ende |
 
-Stand 2026-11-22: alle drei fehlerfrei (zusammen etwa 50 s).
+Stand 2026-12-25: alle 39 fehlerfrei; sie laufen parallel (`RAH_JOBS`, höchstens 12 von selbst).
+`RAH_LOG_DIR=<Ordner>` behält die vollständigen Ausgaben, `RAH_BIN` wählt ein anderes Programm.
+Kopfzeile `# nach: intro` = neues Spiel mit Intro, `# nach: start` = ohne Intro, beide ohne Kapitel davor.
+
+Beobachtung: Laden im Kloster 6/26 beim ersten Besuch macht daraus den zweiten (`S[0x3EE8]` 1 → 2).
+Das Original zählt im Konstruktor `0x0040E730` ohne Bedingung hoch, verhält sich also genauso.
+
+## Ungeduldiger Spieler (`--skip`)
+`tools/walkthrough.sh --skip RentAHero <Common>` spielt das ganze Spiel und klickt alle 300 ms, solange
+der Klick nur Sprache oder eine Sequenz beendet (globales Klick-Ereignis `0x00481EE8` aktiv, Klicks
+erlaubt). Im Skript: `skipping on|off`. Stand 2026-12-25: fehlerfrei bis zum Abspann.
+
+## Abdeckung messen
+Mit einem Build mit `-DCMAKE_CXX_FLAGS="--coverage -O1 -fprofile-update=atomic"` (über `RAH_BIN`) und
+`gcov`: Hauptweg und die ersten 3 Nebenwege führen 78 % der Zeilen in `src/game/loc*.cpp` aus, mit
+`--skip` und allen Nebenwegen 98 % (194 von 10640 offen). Offen sind vor allem: Sprungziele mit
+Szenennummern über 1000, Fehlerausgänge und Zufallszweige.
 
 ## „Bereit“
 Eingaben werden erst abgeschickt, wenn alles gilt (sonst nennt die Zeitüberschreitung den Grund):
@@ -115,8 +171,6 @@ Eingaben werden erst abgeschickt, wenn alles gilt (sonst nennt die Zeitüberschr
 
 **Das ganze Spiel** läuft vom neuen Spiel bis zum Abspann durch: rund 5230 s Spielzeit bis zum
 Abspann (knapp 90 Minuten), etwa 40 s Laufzeit, Rückgabe 0. Bisher keine Port-Fehler gefunden; alle
-Flag-/Gegenstandsänderungen wie im Port-Code erwartet. Nicht abgedeckt: Nebenwege und falsche
-Lösungen (z. B. falsche Helfer im Endkampf, Gespräche außerhalb der Hauptlinie), Laden/Speichern
-unterwegs, Schauplätze nur über Sprungziele (Szenen ≥ 1000).
+Flag-/Gegenstandsänderungen wie im Port-Code erwartet. Nebenwege siehe oben.
 Gegenstand 13 bleibt nach dem Benutzen in der Leiste – wie im Original: `0x004079E0` ruft
 nur `Inventory_SetEvent(13, 0)` (`0x00442240`), keine Entfernen-Funktion (Callee-Liste).

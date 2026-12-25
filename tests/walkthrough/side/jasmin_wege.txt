@@ -1,0 +1,53 @@
+# nach: 17_kerker
+# Nebenweg: mit Jasmin im Wald: jeder falsche Weg aus 10/37 und 10/38 wird abgelehnt, auch der Rückweg aus 19/68; Zwergentor 19/69 vor dem Gespräch
+look S37_To39 037_JAS_02
+expect scene 10 37
+look S37_To40 037_JAS_02
+expect scene 10 37
+look S37_To41 037_JAS_02
+expect scene 10 37
+look S37_To42 037_JAS_02
+expect scene 10 37
+look S37_To43 037_JAS_02
+expect scene 10 37
+save j37
+load j37
+look S37_Wald 037_ROD_02
+click S37_To38
+wait
+look S38_To37 038_JAS_01
+expect scene 10 38
+look S38_To39 038_JAS_01
+expect scene 10 38
+look S38_To57 038_JAS_01
+expect scene 10 38
+save j38
+load j38
+click S38_To68
+wait
+expect scene 19 68
+look S68_To67 068_JAS_01
+expect scene 19 68
+save j68
+load j68
+click S68_To69
+wait
+expect scene 19 69
+look S69_To68 069_JAS_03
+save j69
+load j69
+click S69_Zwerg1
+wait
+look S69_Zwerg1 069_ROD_08 069_ZW1_08
+look S69_To68 069_JAS_03
+save j69b
+load j69b
+click S69_RamBackTalk
+wait
+click S69_RamBackTalk
+wait
+look S69_RamBackTalk 069_ROD_12 069_RAM_12
+look S69_RamBackTalk 069_ROD_13 069_RAM_13
+expect flag 0x400C 4
+save j69c
+load j69c

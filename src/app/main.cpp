@@ -753,6 +753,9 @@ int run(int argc, char** argv) {
     // quit: es werden keine Ereignisse mehr abgeholt, der Tastenzustand bliebe stehen
     ctx.leftButtonDown = [&quit] { return !quit && (SDL_GetMouseState(nullptr, nullptr) & SDL_BUTTON_LMASK) != 0; };
     auto showScreen = [&] {
+        // Prüfläufe mit vorgespulter Uhr und verstecktem Fenster: niemand sieht das Bild, die
+        // Übergabe an die Grafikkarte bremst nur (`shot`/--dump lesen `screen`, --shot stellt selbst dar)
+        if (opt.hidden && opt.virtualClock > 0) return;
         presenter->setFrame(screen.pixels.data(), kScreenW, kScreenH);
         overlay.present();
     };
@@ -831,6 +834,7 @@ int run(int argc, char** argv) {
             quit = true;
         } else {
             walker->mouseMove = mouseMove;
+            ctx.onSpeech = [&](std::string_view name, bool found) { walker->onSpeech(name, found); };
             walker->shot = [&](const std::string& path) { writePpm(screen, path); };
         }
     }

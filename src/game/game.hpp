@@ -59,6 +59,8 @@ struct GameContext {
     void releaseRetired() { if (g.idleDepth == 0) retired.clear(); }
     // Spielstände (savegame.hpp)
     SaveGlobals save;
+    // Port-Prüfwerkzeug (WALKTHROUGH.md): jeder gestartete Satz; found = Text in der GER-Datei
+    std::function<void(std::string_view name, bool found)> onSpeech;
     // PostQuitMessage(0)
     std::function<void()> postQuit;
     // Spielmenü (MENU.md): g_MenuScene 0x0047D268, g_MenuGame 0x0047D270; Modus 0x00470808

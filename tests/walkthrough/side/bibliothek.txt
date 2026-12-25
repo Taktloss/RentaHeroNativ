@@ -1,0 +1,50 @@
+# nach: 18_esragoth
+# Nebenweg: Bibliothek 20/70: vorzeitig gehen (Tharain ruft zurück), nach Gesprächsende zurück durchs Tor; Jasmin an der Kette nach dem Laden
+look S70_To69 070_THA_13 070_ROD_13
+expect scene 20 70
+save b70
+load b70
+click S70_Tharain
+wait
+click S70_Tharain
+wait
+click S70_Tharain
+wait
+click S70_Tharain
+wait
+click S70_Tharain
+wait
+click S70_Tharain
+wait
+click S70_Tharain
+wait
+click S70_Tharain
+wait
+expect flag 0x4028 1
+click S70_To69
+wait
+expect scene 19 69
+click S69_To70
+wait
+expect scene 20 70
+save b70b
+load b70b
+click S70_To69
+wait
+click S69_To71
+wait
+expect flag 0x4004 2
+look S69_To71 069_ROD_24
+expect scene 19 69
+look S69_Wache 069_ROD_14 069_ZW2_14
+save b69
+load b69
+click S69_JasWalkKette
+wait
+click S69_JasWalkKette
+wait
+click S69_JasWalkKette
+wait
+click S69_JasWalkKette
+wait
+expect flag 0x3F48 1

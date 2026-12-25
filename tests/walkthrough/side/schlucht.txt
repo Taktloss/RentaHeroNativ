@@ -1,0 +1,6 @@
+# nach: 09_gitter
+# Nebenweg: Schlucht 15/57, solange der Pirat noch nicht weg ist: hineinschauen
+look S57_Schlucht 057_ROD_01
+save s57
+load s57
+expect scene 15 57

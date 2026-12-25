@@ -1,0 +1,33 @@
+# nach: 12_blatt
+# Nebenweg: nach der Säure noch einmal durchs Ohr hinaus (wartet auf den Rauch), dann zurück zum Kiefer
+click S44_To43
+wait
+click S43_To37
+wait
+click S37_To38
+wait
+click S38_To57
+wait
+click S57_To58
+wait
+click S58_To59
+wait
+click S59_Head
+wait
+click S60_Ear
+wait
+item 6
+wait
+expect said 061_ROD_08 061_ROD_09
+expect flag 0x3FE0 1
+click S61_To60
+wait
+expect scene 17 60
+click S60_Ear
+wait
+expect scene 18 61
+save g61
+load g61
+click S61_To60_2
+wait
+expect flag 0x3FC8 1

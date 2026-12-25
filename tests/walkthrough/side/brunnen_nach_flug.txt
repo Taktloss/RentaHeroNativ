@@ -1,0 +1,17 @@
+# nach: 29_grube
+# Nebenweg: Brunnen nach dem ersten Flug (Stufe 4)
+click S58_To57
+wait
+click S57_To38
+wait
+click S38_To37
+wait
+click S37_To42
+wait
+click S42_To91
+wait
+expect scene 12 91
+expect flag 0x3F74 4
+look S91_Brunnen 091_ROD_04 091_ROD_19
+save br4
+load br4

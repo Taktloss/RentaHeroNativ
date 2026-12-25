@@ -1,0 +1,108 @@
+# nach: 07_kanal_labyrinth
+# Nebenweg: Kommentare und Wege im Pilzwald (Loc10); das Mädchen in fünf Stufen, danach klaut Rodrigo vergeblich das Springseil
+click 052_DoorTo49
+wait
+click 049_DoorTo47
+wait
+click 047_Ladder
+wait
+click 046_Lift
+wait
+click 007b_Treppe
+wait
+click GliderLayer
+wait
+click 008_Raus
+wait
+click S113_To37
+wait
+expect scene 10 37
+look S37_Pilz 037_ROD_03
+look S37_Wald 037_ROD_01
+save w37
+load w37
+click S37_To38
+wait
+look S38_Pilz 038_ROD_08
+look S38_Wald 038_ROD_01
+look S38_GirlJumps 038_ROD_02 038_M?D_02
+look S38_GirlJumps 038_ROD_03 038_M?D_03
+look S38_GirlJumps 038_ROD_04
+look S38_GirlJumps 038_ROD_05 038_M?D_05
+look S38_GirlJumps 038_ROD_06 038_M?D_06
+look S38_GirlJumps 038_ROD_07 038_ROD_11
+expect noitem 10
+look S38_GirlJumps 038_ROD_07 038_ROD_11
+save w38
+load w38
+click S38_To39
+wait
+expect scene 10 39
+look S39_Pilz1 039_ROD_01
+look S39_Pilz2 039_ROD_02
+look S39_Pilz3 039_ROD_03
+look S39_Wald 039_ROD_FX1
+save w39
+load w39
+click S39_To40
+wait
+expect scene 10 40
+look S40_Pilze 040_ROD_11
+look S40_Pilz 040_ROD_12
+look S40_Wald 040_ROD_01
+save w40
+load w40
+click S40_To39
+wait
+expect scene 10 39
+click S39_To40
+wait
+click S40_To37
+wait
+click S37_To39
+wait
+expect scene 10 39
+click S39_To37
+wait
+click S37_To41
+wait
+expect scene 10 41
+look S41_Pilz 040_ROD_11
+look S41_Wald 041_ROD_01
+look S41_Wald 041_ROD_02
+expect item 12
+look S41_Wald 041_ROD_01
+item 12
+wait
+expect said INVENT012
+save w41
+load w41
+click S41_To42
+wait
+expect scene 10 42
+look S42_Wald 042_ROD_01
+save w42
+load w42
+click S42_To41
+wait
+expect scene 10 41
+click S41_To42
+wait
+click S42_To37
+wait
+click S37_To43
+wait
+expect scene 10 43
+look S43_Wald 043_ROD_01
+look S43_Pilz 043_ROD_02
+save w43
+load w43
+click S43_To44
+wait
+expect scene 10 44
+look S44_Wald 044_ROD_01
+look S44_Busch 044_ROD_02
+look S44_Pilz 044_ROD_04
+save w44
+load w44
+expect item 12

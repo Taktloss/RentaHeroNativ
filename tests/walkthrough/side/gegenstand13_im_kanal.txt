@@ -1,0 +1,14 @@
+# nach: 06_sancho
+# Nebenweg: Gegenstand 13 nach dem Vertreiben des Kanalwesens: in 1/7 nur Beschreibung, in 1/46 Kommentar
+item 13
+wait
+expect said INVENT013
+click 007a_Treppe
+wait
+click 007b_LiftRunter
+wait
+expect scene 1 46
+item 13
+wait
+expect said 046_ROD_09
+expect item 13

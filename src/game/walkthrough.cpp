@@ -39,7 +39,8 @@ bool Walkthrough::load(const std::string& path, std::string* error) {
 
 bool Walkthrough::parse(const std::string& text, std::string* error) {
     static const char* const kKnown[] = {"wait",  "sleep", "click", "clickxy", "move", "item",
-                                         "key",   "expect", "shot", "note", "areas", "end", "save", "load"};
+                                         "key",   "expect", "shot", "note", "areas", "end", "save", "load",
+                                         "look", "skipping"};
     cmds_.clear();
     std::istringstream in(text);
     std::string line;
@@ -57,6 +58,19 @@ bool Walkthrough::parse(const std::string& text, std::string* error) {
         if (!ok) {
             if (error) *error = "Zeile " + std::to_string(n) + ": unbekannter Befehl " + c.args[0];
             return false;
+        }
+        if (c.args[0] == "look") {
+            // look <Bereich> <Satz…>: click + wait + expect said
+            if (c.args.size() < 3) {
+                if (error) *error = "Zeile " + std::to_string(n) + ": look <Bereich> <Satz…>";
+                return false;
+            }
+            Command said{n, {"expect", "said"}};
+            said.args.insert(said.args.end(), c.args.begin() + 2, c.args.end());
+            cmds_.push_back({n, {"click", c.args[1]}});
+            cmds_.push_back({n, {"wait"}});
+            cmds_.push_back(std::move(said));
+            continue;
         }
         cmds_.push_back(std::move(c));
     }
@@ -131,14 +145,39 @@ bool Walkthrough::takeInput(GameContext& ctx) {
         break;
     case Input::Click: {
         // wie WndProc: WM_LBUTTONDOWN → CActor_ClearRun (0x00435330), OnClick
+        // Sprache inzwischen von selbst zu Ende: der Klick träfe sonst die Szene
+        if (in.skip && cs.globalClick && !ctx.g.clickEvent.enabled) break;
+        if (!in.skip) said_.clear();
         if (Actor* h = cs.actor(0)) h->clearRun();
         cs.onClick(in.x, in.y);
         break;
     }
-    case Input::Key: cs.onKeyDown(in.vk); break;
+    case Input::Key:
+        said_.clear();
+        cs.onKeyDown(in.vk);
+        break;
     case Input::None: break;
     }
     return true;
+}
+
+void Walkthrough::onSpeech(std::string_view name, bool found) {
+    said_.emplace_back(name);
+    say("[walk]   Satz " + said_.back());
+    if (!found) say("[walk]   Satz fehlt in der GER-Datei: " + said_.back());
+}
+
+// Muster: Alternativen mit `|` (Zufallssätze), `?` = ein beliebiges Zeichen (Umlaute in Schlüsseln)
+bool Walkthrough::spoken(const std::string& pattern) const {
+    std::istringstream alts(pattern);
+    for (std::string p; std::getline(alts, p, '|');) {
+        for (const auto& s : said_) {
+            bool eq = s.size() == p.size();
+            for (std::size_t i = 0; eq && i < p.size(); ++i) eq = p[i] == '?' || p[i] == s[i];
+            if (eq) return true;
+        }
+    }
+    return false;
 }
 
 Walkthrough::Snapshot Walkthrough::snapshot(GameContext& ctx) const {
@@ -205,6 +244,20 @@ Walkthrough::Status Walkthrough::onIdle(GameContext& ctx) {
     }
     const std::uint32_t now = ctx.g.now();
     const Command& c = cmds_[pc_];
+    if (skipping_ && inputs_.empty() && now - lastSkip_ >= 300) {
+        // ungeduldiger Spieler: solange ein Klick nur Sprache/Sequenz beendet (globales Klick-Ereignis)
+        Scene& s = ctx.curScene();
+        AnimLayer* m = s.modal();
+        const bool full = m && m->active && m->running;
+        const bool speech = s.globalClick && ctx.g.clickEvent.enabled && (!full || s.clicksDuringFull);
+        const bool sequence = !s.globalClick && full && s.clicksDuringFull;  // Intro (Loc40)
+        if (!ctx.g.gameMenuOpen && !ctx.request.pending && s.clicksEnabled && (speech || sequence)) {
+            Input in{Input::Click, 320, 200, 0};
+            in.skip = true;
+            inputs_.push_back(in);
+            lastSkip_ = now;
+        }
+    }
     if (!started_) {
         started_ = true;
         t0_ = now;
@@ -256,6 +309,11 @@ bool Walkthrough::runCommand(GameContext& ctx, const Command& c) {
 
     const std::string& op = a[0];
     if (op == "note") {
+        say(where() + full());
+        return true;
+    }
+    if (op == "skipping") {
+        skipping_ = arg(1) == "on";
         say(where() + full());
         return true;
     }
@@ -371,6 +429,11 @@ bool Walkthrough::runCommand(GameContext& ctx, const Command& c) {
             const std::int32_t v = ctx.state.at(static_cast<std::size_t>(toInt(arg(2))));
             ok = v == toInt(arg(3));
             got = std::to_string(v);
+        } else if (what == "said") {
+            // jeder genannte Satz (Alternativen mit |) seit der letzten Eingabe
+            for (std::size_t i = 2; i < a.size(); ++i) ok = ok && spoken(a[i]);
+            for (const auto& s : said_) got += (got.empty() ? "" : " ") + s;
+            if (got.empty()) got = "nichts gesagt";
         } else if (what == "area") {
             Area* ar = ctx.curScene().getArea(arg(2));
             ok = ar && ar->active;

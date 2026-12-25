@@ -1,0 +1,59 @@
+# nach: 31_fahne
+# Nebenweg: Piratenschiff (Loc23/Loc24): Kiste hin und her, Tür rütteln, Kajüte mit allen Kommentaren, Treppe ohne Helm; nach der Flucht im Hafen
+look S102_To100 102_SAB_05
+look SabWalk 102_SAB_04
+look S102_KisteLinks 102_ROD_02
+look S102_TuerZu 102_ROD_01
+save s1
+load s1
+look S102_KisteRechts 102_ROD_02
+expect flag 0x407C 1
+save s2
+load s2
+click S102_KisteLinks
+wait
+click SabWalk
+wait
+expect flag 0x4080 1
+look SabWalk 102_SAB_04
+click S102_KisteRechts
+wait
+expect flag 0x407C 1
+save s3
+load s3
+click S102_KisteLinks
+wait
+save s4
+load s4
+click S102_To103
+wait
+expect scene 24 103
+look S103_Ofen 103_ROD_08
+look S103_Hebel 103_ROD_10
+look S103_Instrumente 103_ROD_09
+look S103_To102 103_ROD_05
+look S103_Swords 103_ROD_11
+look S103_Tisch 103_ROD_04
+save s103
+load s103
+click S103_Flasche
+wait
+click S103_Helm
+wait
+expect item 5
+save s103b
+load s103b
+click S103_To102
+wait
+expect scene 8 100
+look BoatBack 100_ROD_01
+save s100
+load s100
+click 100_WayBack
+wait
+expect scene 8 99
+save s99
+load s99
+click 099_Gang
+wait
+expect scene 8 100

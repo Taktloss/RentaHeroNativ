@@ -1,0 +1,73 @@
+# nach: 07_kanal_labyrinth
+# Nebenweg: alle Räume des Kanals (Loc07 47…56) in beide Richtungen, Kurbel ohne Seil, Gitter rütteln,
+# der Pirat schaut in 51 herein (0x3F08)
+look 52_Kurbel 052_ROD_02
+look 052_DoorTo53 052_ROD_05
+expect scene 7 52
+save ka52
+load ka52
+click 052_DoorTo56
+wait
+expect scene 7 56
+click 056_DoorTo52
+wait
+expect scene 7 52
+click 052_DoorTo51
+wait
+expect scene 7 51
+expect flag 0x3F08 0
+click 051_DoorTo55
+wait
+expect scene 7 55
+click 055_DoorTo51
+wait
+expect scene 7 51
+click 051_DoorTo47
+wait
+expect scene 7 47
+look 047_DeadEnd 000_ROD_01
+click 047_DoorTo50
+wait
+expect scene 7 50
+look 050_DeadEnd 000_ROD_01
+click 050_DoorTo48
+wait
+expect scene 7 48
+look 048_DeadEnd 000_ROD_01
+click 048_DoorTo50
+wait
+expect scene 7 50
+click 050_DoorTo47
+wait
+expect scene 7 47
+click 047_DoorTo50
+wait
+click 050_DoorTo54
+wait
+expect scene 7 54
+click 054_DoorTo50
+wait
+expect scene 7 50
+click 050_DoorTo54
+wait
+click 054_DoorTo51
+wait
+expect scene 7 51
+expect flag 0x3F08 1
+save ka51
+load ka51
+click 051_DoorTo54
+wait
+click 054_DoorTo51
+wait
+expect scene 7 51
+click 051_DoorTo52
+wait
+expect scene 7 52
+click 052_DoorTo51
+wait
+click 051_DoorTo47
+wait
+click 047_DoorTo51
+wait
+expect scene 7 51

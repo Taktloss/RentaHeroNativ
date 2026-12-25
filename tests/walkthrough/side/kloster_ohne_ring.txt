@@ -1,0 +1,33 @@
+# nach: 04_kanal
+# Nebenweg: Kloster (Loc06) vor dem Ring (0x3E8C = 0)
+click 046_Lift
+wait
+click 007b_Treppe
+wait
+click GliderLayer
+wait
+click 008_Kloster
+wait
+expect scene 6 26
+look S26_Bottle 026_ROD_06
+look S26_Bottle 026_ROD_07
+look S26_Telescope 026_ROD_08
+look S26_Background 026_ROD_09
+look S26_RanTalk 026_ROD_05
+expect scene 6 26
+save kl26
+load kl26
+click S26_Exit
+wait
+click GliderLayer
+wait
+click 008_Kloster
+wait
+click S26_Ranama
+wait
+expect scene 6 27
+look S27_RanTalk 027_ROD_01 027_RAN_01 027_ROD_02 027_RAN_02
+look S27_RanTalk 027_ROD_03 027_RAN_03 027_ROD_04 027_RAN_04 027_ROD_05
+click S27_Exit
+wait
+expect scene 6 26

@@ -21,10 +21,12 @@ public:
     // orig: Rent-A-Hero.exe 0x004463B0 CSpeech_Play(ereignis)
     void play(int doneHandler);
     const std::string& text() const { return text_; }
+    bool found() const { return found_; }  // Port: Text stand in der GER-Datei
 
 private:
     EngineGlobals& g_;
     std::string text_;  // 0x400 Bytes
+    bool found_ = false;
 };
 
 // orig: Rent-A-Hero.exe 0x00446660 – Sprecher für die nächste Sprache (Modus −1 = Figur)

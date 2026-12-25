@@ -1,0 +1,19 @@
+# nach: 02_loui
+# Nebenweg: Kanalwesen, bevor der Sack abgelegt ist (0x3E9C = 0): Stufe 1 → 2, danach nur Kommentar;
+# der Kanal bleibt versperrt
+click 009_Lift
+wait
+click 007b_LiftRunter
+wait
+expect scene 1 46
+look 046_Schild 007_ROD_02|007_ROD_03|007_ROD_04
+look 046_Schild2 007_ROD_02|007_ROD_03|007_ROD_04
+look 046_Kanal 046_KAN_06|046_KAN_07|046_KAN_08
+expect scene 1 46
+look KanalTalk 046_ROD_01 046_KAN_01
+expect flag 0x3E98 2
+look KanalTalk 046_ROD_02
+expect flag 0x3E98 2
+save k46
+load k46
+look KanalTalk 046_ROD_02

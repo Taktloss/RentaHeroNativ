@@ -1,0 +1,95 @@
+# nach: 22_halskette
+# Nebenweg: Kristallrätsel (22/1081): falsche Reihenfolge bleibt ungelöst, Kristalle wieder herausnehmen, mit eingesetzten Kristallen hinaus und zurück
+click S40_To37
+wait
+click S37_To38
+wait
+click S38_To68
+wait
+click S68_To69
+wait
+click S69_To71
+wait
+click S71_To74
+wait
+click S74_To77
+wait
+click S77_To78
+wait
+click S78_To79
+wait
+click S79_To81
+wait
+click S81_To1081
+wait
+expect scene 22 1081
+look S1081_BigStone 1081_ROD_01|1081_ROD_03
+look S1081_BigStone 1081_ROD_01|1081_ROD_03
+look S1081_BigStone 1081_ROD_01|1081_ROD_03
+item 16
+wait
+expect item 17
+item 17
+wait
+item 18
+wait
+expect flag 0x4064 17
+save k1
+load k1
+click S1081_To81
+wait
+expect scene 22 81
+save k81
+load k81
+click S81_To79
+wait
+expect scene 21 79
+click S79_To81
+wait
+click S81_To1081
+wait
+expect scene 22 1081
+expect flag 0x4064 17
+item 19
+wait
+item 20
+wait
+item 21
+wait
+item 22
+wait
+expect scene 22 1081
+expect flag 0x4078 22
+look S1081_Stone12Uhr 1081_ROD_02
+click S1081_Stone02Uhr
+wait
+click S1081_Stone04Uhr
+wait
+click S1081_Stone06Uhr
+wait
+click S1081_Stone08Uhr
+wait
+click S1081_Stone10Uhr
+wait
+expect item 17
+expect item 18
+expect item 19
+expect item 20
+expect item 21
+expect item 22
+expect flag 0x4064 0
+save k2
+load k2
+item 21
+wait
+item 22
+wait
+item 17
+wait
+item 18
+wait
+item 20
+wait
+item 19
+wait
+expect scene 14 90

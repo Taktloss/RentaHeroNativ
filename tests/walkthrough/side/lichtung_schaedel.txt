@@ -1,0 +1,69 @@
+# nach: 10_drache
+# Nebenweg: Kommentare an der Lichtung 17/59, am Schädel 17/60 und im Schädel 18/61; Pilz (8) am Gehirn
+look S59_Skeleton 059_ROD_0?
+look S59_Skeleton 059_ROD_0?
+look S59_Wall 059_ROD_07
+save l59
+load l59
+click S59_Head
+wait
+look S60_Skull 060_ROD_02
+look S60_Mouth 060_ROD_03
+click S60_Busch
+wait
+click S60_Busch
+wait
+click S60_Busch
+wait
+click S60_Busch
+wait
+expect flag 0x3FCC 4
+look S60_Mouth 060_ROD_03
+save l60
+load l60
+click S60_Ear
+wait
+expect scene 18 61
+look S61_Brain 061_ROD_04
+look S61_Brain 061_ROD_05
+look S61_Brain 061_ROD_06
+look S61_Brain 061_ROD_04
+look S61_To60_2 061_ROD_02
+save l61
+load l61
+click S61_To60
+wait
+click S60_To59
+wait
+click S59_To58
+wait
+look S58_Dragon 058_ROD_16 058_DRA_16
+look S58_Dragon 058_ROD_17 058_DRA_17
+look S58_Dragon 058_ROD_17 058_DRA_17
+save l58
+load l58
+click S58_To57
+wait
+click S57_To38
+wait
+click S38_To39
+wait
+click S39_Pilz
+wait
+expect item 8
+click S39_To38
+wait
+click S38_To57
+wait
+click S57_To58
+wait
+click S58_To59
+wait
+click S59_Head
+wait
+click S60_Ear
+wait
+item 8
+wait
+expect said 061_ROD_10
+expect item 8

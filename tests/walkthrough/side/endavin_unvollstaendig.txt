@@ -1,0 +1,42 @@
+# nach: 14_hut_hand
+# Nebenweg: Busch vor Endavin mit unvollständiger Verkleidung (1, 3, 4 ohne 14); jedes Teil kommentiert, keine Verkleidung
+click S58_To57
+wait
+click S57_Kanal
+wait
+click 053_DoorTo52
+wait
+click 052_DoorTo49
+wait
+click 049_DoorTo47
+wait
+click 047_Ladder
+wait
+click 046_Lift
+wait
+click 007b_Treppe
+wait
+click GliderLayer
+wait
+click 008_Raus
+wait
+click S113_To30
+wait
+expect scene 28 31
+look S31_To32 031_ROD_09
+look S31_Wache 031_ROD_09
+item 1
+wait
+expect said 031_ROD_25
+item 4
+wait
+expect said 031_ROD_26
+item 3
+wait
+expect said 031_ROD_26b
+expect flag 0x40E4 0
+save eu31
+load eu31
+click S31_To30_113
+wait
+expect scene 31 113

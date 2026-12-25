@@ -1,0 +1,37 @@
+# nach: 05_fremder
+# Nebenweg: nach dem Piratenangriff – die Gäste erzählen in zwei Stufen (0x3EA4 1 → 3), danach nur
+# Zufallssätze; Sancho bekommt Gegenstand 13 zurück
+click S12_To13
+wait
+click S0013_To1013
+wait
+look S1013_Gast1 013_ROD_05 013_GA1_01 013_GA2_01 013_ROD_06 013_GA1_02
+expect flag 0x3EA4 2
+look S1013_Gast2 013_ROD_07 013_GA1_03 013_GA1_04 013_GA1_05 013_GA2_02
+expect flag 0x3EA4 3
+look S1013_Gast1 013_ROD_01|013_ROD_02|013_ROD_03|013_ROD_04
+sleep 40000
+wait
+click S1013_San
+wait
+click S0014_Sancho
+wait
+click S0014_Sancho
+wait
+click S0014_Sancho
+wait
+click S0014_Sancho
+wait
+click S0014_Sancho
+wait
+click S0014_Sancho
+wait
+click S0014_Sancho
+wait
+click S0014_Sancho
+wait
+expect item 13
+item 13
+wait
+expect said 014_ROD_17 014_SAN_17
+expect noitem 13

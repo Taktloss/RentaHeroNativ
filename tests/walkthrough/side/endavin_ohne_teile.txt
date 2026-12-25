@@ -1,0 +1,24 @@
+# nach: 04_kanal
+# Nebenweg: Busch vor Endavin (Loc28/S31) ohne Teile der Verkleidung: drei Stufen (0x40E8)
+click 046_Lift
+wait
+click 007b_Treppe
+wait
+click GliderLayer
+wait
+click 008_Raus
+wait
+click S113_To30
+wait
+expect scene 28 31
+look S31_To32 031_ROD_05
+look S31_To32 031_ROD_06 031_PW2_06 031_PW1_06 031_PW2_07 031_ROD_07
+look S31_Wache 031_ROD_08
+look S31_Wall 031_ROD_10
+expect flag 0x40E8 3
+save e31
+load e31
+look S31_To32 031_ROD_08
+click S31_To30_113
+wait
+expect scene 31 113

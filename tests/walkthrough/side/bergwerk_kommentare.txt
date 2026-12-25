@@ -1,0 +1,125 @@
+# nach: 19_tharain
+# Nebenweg: Bergwerk (Loc21): alle Wände, alle Wege 71…80, Hebel ohne Wirkung, Werkzeug an der falschen Stelle, heißer Leuchtstein
+click S69_To71
+wait
+click S69_JasWalkKette
+wait
+click S69_JasWalkKette
+wait
+click S69_JasWalkKette
+wait
+click S69_JasWalkKette
+wait
+click S69_To71
+wait
+expect scene 21 71
+look S71_Wall 071_ROD_02
+look S71_Shovel 071_ROD_01
+save m71
+load m71
+click S71_To74
+wait
+expect scene 21 74
+look S74_Wall 074_ROD_02
+look S74_Hebel 074_ROD_01
+item 11
+wait
+expect said 074_ROD_03
+expect flag 0x403C 1
+item 11
+wait
+expect said 074_ROD_04
+expect flag 0x403C 0
+save m74
+load m74
+click S74_To72
+wait
+expect scene 21 72
+look S72_Wall 072_ROD_01
+save m72
+load m72
+click S72_To74
+wait
+click S74_To72
+wait
+click S72_To73
+wait
+expect scene 21 73
+look S73_Wall 073_ROD_01
+look S73_Drill 073_ROD_03
+look S73_Hebel 073_ROD_05
+save m73
+load m73
+click S73_To72
+wait
+click S72_To73
+wait
+click S73_To75
+wait
+expect scene 21 75
+look S75_Wall 075_ROD_01
+save m75
+load m75
+click S75_To73
+wait
+click S73_To75
+wait
+click S75_To76
+wait
+expect scene 21 76
+look S76_Wall 076_ROD_01
+save m76
+load m76
+click S76_To75
+wait
+click S75_To74
+wait
+click S74_To77
+wait
+expect scene 21 77
+look S77_Wall 077_ROD_01
+save m77
+load m77
+click S77_To78
+wait
+expect scene 21 78
+look S78_Wall 078_ROD_01
+save m78
+load m78
+click S78_To79
+wait
+expect scene 21 79
+look S79_Wall 079_ROD_01
+save m79
+load m79
+click S79_To78
+wait
+click S78_To77
+wait
+click S77_To80
+wait
+expect scene 21 80
+look S80_PickAxe 080_ROD_07
+item 9
+wait
+expect said INVENT009
+item 11
+wait
+expect said INVENT011
+look S80_Wall 080_ROD_01
+look S80_Wall 080_ROD_02
+item 9
+wait
+expect said 080_ROD_06
+look S80_GloomOnFloor 080_ROD_03
+look S80_GloomOnFloor 080_ROD_04
+save m80
+load m80
+item 11
+wait
+expect item 23
+item 23
+wait
+expect said INVENT023
+save m80b
+load m80b

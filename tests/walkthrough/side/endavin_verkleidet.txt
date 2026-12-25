@@ -1,0 +1,110 @@
+# nach: 15_ring
+# Nebenweg: Verkleidung an- und ausziehen, als Pirat vor dem Tor, Gasse 28/32 und Kneipe 29/33 mit allen Kommentaren, zurück in den Busch
+click GliderLayer
+wait
+click 008_Raus
+wait
+click S113_To30
+wait
+expect scene 28 31
+item 1
+wait
+expect said 031_ROD_22
+expect flag 0x40E4 1
+item 4
+wait
+expect said 031_ROD_04
+expect flag 0x40E4 0
+item 3
+wait
+expect flag 0x40E4 1
+click S31_To30_113
+wait
+expect scene 31 113
+expect flag 0x40E4 0
+click S113_To30
+wait
+item 14
+wait
+expect flag 0x40E4 1
+click S31_To32
+wait
+expect flag 0x40F0 1
+look S31_Wache 031_ROD_14|031_ROD_15|031_ROD_16 031_PW1_14|031_PW1_15|031_PW1_16
+look S31_Wache 031_ROD_14|031_ROD_15|031_ROD_16
+look S31_Wache 031_ROD_14|031_ROD_15|031_ROD_16
+item 1
+wait
+expect said GEN_ROD_01
+item 14
+wait
+expect said GEN_ROD_01
+click S31_To30_113
+wait
+expect flag 0x40F0 0
+expect scene 28 31
+click S31_To32
+wait
+expect flag 0x40F0 1
+click S31_To32
+wait
+expect scene 28 32
+look S32_Wagen 032_ROD_13
+look S32_FensterLinks 032_ROD_14
+look S32_FensterRechts 032_ROD_15
+look S32_Treppen 032_ROD_16
+look S32_SchuttLinks 032_ROD_02|032_ROD_03
+look S32_FassLinks 032_ROD_17
+look S32_FassRechts 032_ROD_18
+look S32_Kerker 032_ROD_07
+look S32_Kerker 032_ROD_08
+look S32_Kerker 032_ROD_09
+look S32_Wache 032_ROD_10 032_PW2_10
+look S32_Wache 032_ROD_11 032_PW2_11
+look S32_Wache 032_ROD_12 032_PW2_12
+item 1
+wait
+expect said GEN_ROD_01
+click S32_SchuttRechts
+wait
+click S32_SchuttRechts
+wait
+expect item 25
+look S32_SchuttRechts 032_ROD_06
+save e32
+load e32
+click S32_To31
+wait
+expect scene 28 31
+expect said 031_PW1_13
+expect flag 0x40F0 1
+save e31v
+load e31v
+click S31_To32
+wait
+expect scene 28 32
+click S32_Kneipe
+wait
+expect scene 29 33
+item 1
+wait
+expect said GEN_ROD_01
+click S33_To32
+wait
+expect scene 28 32
+click S32_Kneipe
+wait
+click S33_Pirate1
+wait
+click S33_Pirate2
+wait
+expect flag 0x40F4 1
+look S33_Pirate3 033_ROD_04 033_PI2_04
+click S33_To32
+wait
+click S32_Kneipe
+wait
+expect scene 29 33
+click S33_Krug1
+wait
+expect scene 30 34

@@ -1,0 +1,117 @@
+# nach: 20_bergwerk
+# Nebenweg: Bohrer mit falsch gestellter Weiche: fährt aus 73 und 79 los und kommt zurück; aus 76 zurück nach 73; Bohren nach dem Ende
+click S80_To77
+wait
+click S77_To74
+wait
+item 11
+wait
+expect flag 0x403C 1
+click S74_To72
+wait
+click S72_To73
+wait
+item 23
+wait
+expect flag 0x4038 1
+look S73_Drill 073_ROD_02
+look S73_Hebel 076_ROD_04
+expect flag 0x4034 1
+save b73
+load b73
+click S73_To75
+wait
+click S75_To74
+wait
+item 11
+wait
+expect flag 0x403C 0
+click S74_To72
+wait
+click S72_To73
+wait
+click S73_Hebel
+wait
+expect flag 0x4034 2
+click S73_To75
+wait
+click S75_To76
+wait
+click S76_DrillLever
+wait
+click S76_DrillLever
+wait
+expect flag 0x4044 3
+save b76
+load b76
+look S76_DrillLever 076_ROD_04
+click S76_DriveLever
+wait
+expect flag 0x4034 1
+click S76_To75
+wait
+click S75_To73
+wait
+expect scene 21 73
+click S73_Hebel
+wait
+expect flag 0x4034 2
+click S73_To75
+wait
+click S75_To74
+wait
+item 11
+wait
+expect flag 0x403C 1
+click S74_To75
+wait
+click S75_To76
+wait
+click S76_DriveLever
+wait
+expect flag 0x4034 3
+click S76_To75
+wait
+click S75_To74
+wait
+item 11
+wait
+expect flag 0x403C 0
+click S74_To77
+wait
+click S77_To78
+wait
+click S78_To79
+wait
+look S79_DriveLever 079_ROD_06
+expect flag 0x4034 3
+look S79_DrillLever 079_ROD_02 079_ROD_03
+save b79
+load b79
+look S79_DrillLever 079_ROD_05
+look S79_DrillLever 079_ROD_06
+click S79_To78
+wait
+click S78_To77
+wait
+click S77_To74
+wait
+item 11
+wait
+expect flag 0x403C 1
+click S74_To77
+wait
+click S77_To78
+wait
+click S78_To79
+wait
+click S79_DriveLever
+wait
+expect flag 0x4034 2
+save b79b
+load b79b
+click S79_To81
+wait
+expect scene 22 81
+save b81
+load b81

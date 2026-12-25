@@ -1,0 +1,54 @@
+# nach: 23_kristalle
+# Nebenweg: Cynthias Haus (14/90): alle Kommentare, Blumen, Kamin, Klappbett (0x3F8C 1 → 3), Rückkehr vom Brunnen
+look S90_Krankenbett 090_ROD_11
+look S90_Trog 090_ROD_22
+look S90_Regale 090_ROD_18
+look S90_Doppelbett 090_ROD_12 090_CYN_12
+look S90_Doppelbett 090_ROD_13 090_CYN_13
+save c1
+load c1
+click S90_CynTalk
+wait
+click S90_CynTalk
+wait
+click S90_CynTalk
+wait
+click S90_CynTalk
+wait
+expect flag 0x3F88 5
+look S90_CynTalk 090_ROD_08 090_CYN_08
+look S90_KaminArea 090_ROD_19 090_CYN_19
+look S90_Blumen 090_ROD_17 090_CYN_17
+look S90_KaminArea 090_ROD_20 090_CYN_20
+expect flag 0x3F84 1
+expect flag 0x3F88 1
+look S90_Doppelbett 090_ROD_13
+look S90_CynTalk 090_ROD_09 090_CYN_09
+look S90_CynTalk 090_ROD_10 090_CYN_10
+look S90_Doppelbett 090_ROD_14 090_CYN_14 090_ROD_15 090_CYN_15
+expect flag 0x3F8C 3
+look S90_Doppelbett 090_ROD_16
+save c2
+load c2
+click S90_Exit
+wait
+expect scene 12 91
+look S91_Door1 091_ROD_02
+look S91_Door2 091_ROD_03
+look S91_Brunnen 091_ROD_04 091_ROD_05 091_ROD_06
+save c91
+load c91
+click S91_CynDoor
+wait
+expect scene 14 90
+click S90_Exit
+wait
+expect scene 12 91
+click S91_Wald
+wait
+expect scene 10 42
+click S42_To91
+wait
+click S91_CynDoor
+wait
+expect scene 14 90

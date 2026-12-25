@@ -1,0 +1,30 @@
+# nach: 06_sancho
+# Nebenweg: Louis nach dem Piratenangriff (0x3EC8): Stufen 4…9, Gang durchs Büro (0x3EE4), Zufallssätze
+item 13
+wait
+click 007a_Treppe
+wait
+click 007b_Lift
+wait
+click 009_Tuer
+wait
+expect scene 5 10
+look S10_Loui 028_ROD_04 028_LOU_04
+look S10_Loui 028_ROD_08 028_LOU_08
+look S10_Loui 028_ROD_09 028_LOU_09
+look S10_Loui 028_ROD_10 028_LOU_10
+expect flag 0x3EDC 8
+look S10_Loui 028_ROD_11 028_LOU_11
+expect flag 0x3EDC 9
+look S10_Loui 028_ROD_12 029_ROD_01 029_LOU_01 029_ROD_02 029_LOU_02 029_ROD_03 029_LOU_03 029_ROD_04 029_LOU_04
+expect flag 0x3EE4 1
+expect flag 0x3EDC 5
+look S10_Loui 028_ROD_05|028_ROD_06|028_ROD_07
+look S10_Loui 028_ROD_05|028_ROD_06|028_ROD_07
+look S10_Loui 028_ROD_05|028_ROD_06|028_ROD_07
+click S10_Loui
+sleep 60000
+wait
+save loui9
+load loui9
+look S10_Loui 028_ROD_05|028_ROD_06|028_ROD_07

@@ -1,0 +1,60 @@
+# nach: 29_grube
+# Nebenweg: Hafen (Loc08) mit allen Kommentaren, Sabrina in jeder Stufe, Boot ohne Fahne
+click S58_To57
+wait
+click S57_To38
+wait
+click S38_To39
+wait
+click S39_To99
+wait
+expect scene 8 99
+look 099_PirateShip 099_ROD_10
+look 099_AnlegePlatz 099_ROD_11
+look 099_Stadt 099_ROD_09
+save h0
+load h0
+click 099_Fass
+wait
+expect flag 0x3F18 1
+look 099_Fass 099_ROD_08
+save h1
+load h1
+look 099_Wald 099_SAB_08
+expect scene 10 39
+click S39_To99
+wait
+expect scene 8 99
+click SabStand
+wait
+click SabStand
+wait
+click SabStand
+wait
+click SabStand
+wait
+click SabStand
+wait
+expect flag 0x3F18 2
+look SabStand 099_ROD_07 099_SAB_07
+save h2
+load h2
+click 099_Gang
+wait
+expect scene 8 100
+look 100_PirateShip 100_ROD_02
+look SabStand 100_ROD_03 100_SAB_02
+look Boot 100_SAB_01
+expect scene 8 100
+save h100
+load h100
+click 100_WayBack
+wait
+expect scene 8 99
+expect flag 0x3F18 3
+look SabStand 099_ROD_07 099_SAB_07
+save h3
+load h3
+click 099_Gang
+wait
+expect scene 8 100

@@ -210,6 +210,7 @@ bool Game::say(std::string_view ger, std::string_view name) {
     const auto file = scene_.paths().findFile(ger, "GER");
     speech_ = std::make_unique<Speech>(g_);
     speech_->load(scene_.paths(), file, name, true);
+    if (ctx_.onSpeech) ctx_.onSpeech(name, speech_->found());
     speech_->play(0);
     return true;
 }
@@ -220,6 +221,7 @@ bool Game::speak(std::string_view ger, std::string_view name, AnimLayer* speaker
     const auto file = scene_.paths().findFile(ger, "GER");  // 0x004405D0
     speech_ = std::make_unique<Speech>(g_);
     speech_->load(scene_.paths(), file, name, false);
+    if (ctx_.onSpeech) ctx_.onSpeech(name, speech_->found());
     // Port: 0x004405D0 liefert nur bei Speichermangel 0 (dann Ereignis-Rückruf (0, 0))
     if (speaker == hero_) {
         mode = -1;

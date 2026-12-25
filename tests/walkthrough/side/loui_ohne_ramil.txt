@@ -1,0 +1,43 @@
+# nach: 02_loui
+# Nebenweg: zuerst zum Fremden in die Kneipe, ohne Ramil im Büro zu treffen (0x3E84 = 1) – Louis
+# springt in Stufe 8 direkt zum Gang (Original: Durchfall 8 → 9)
+click 009_Lift
+wait
+click 007b_Treppe
+wait
+click GliderLayer
+wait
+click 008_Kneipe
+wait
+click S12_To13
+wait
+click S0013_To2013
+wait
+click S2013_Fremder
+wait
+click S0015_Fremder
+wait
+click S0015_Fremder
+wait
+click S0015_Fremder
+wait
+click S0015_Fremder
+wait
+expect scene 3 12
+expect item 1
+click S12_RodGlider
+wait
+expect scene 1 7
+expect flag 0x3E84 1
+click 007a_Treppe
+wait
+click 007b_Lift
+wait
+click 009_Tuer
+wait
+look S10_Loui 028_ROD_04
+look S10_Loui 028_ROD_08
+look S10_Loui 028_ROD_09
+look S10_Loui 028_ROD_10
+look S10_Loui 028_ROD_12 029_LOU_04
+expect flag 0x3EE4 1

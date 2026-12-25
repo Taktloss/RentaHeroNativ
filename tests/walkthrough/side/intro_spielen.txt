@@ -1,0 +1,15 @@
+# nach: intro
+# Nebenweg: Intro mit Eingaben – Teil 1 wegklicken, Blaster in Loc35 benutzen, Gleiter und Höhle in Loc37
+skipping on
+sleep 3000
+skipping off
+wait
+expect item 27
+item 27               # Blaster (0x1B)
+wait
+expect scene 37 3
+look S3_Gleiter 003_ROD_04
+click S3_Hoehle       # → Loc40/S116, dann Smashville und Büro
+sleep 90000
+wait
+expect scene 4 6
