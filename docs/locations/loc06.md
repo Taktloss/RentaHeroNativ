@@ -56,6 +56,12 @@ Stufe 3.
   Mit Gegenstand 14 beim Verlassen: `027_RAN_09/10` (Modus 0x0D, Bilder 46…52), Held läuft
   mit `+0x54 = 20` (doppelte Bildrate) hinaus.
 - Inventar-Rückruf `0x0043FA60(0x0040F4E0)`: `CGame_DescribeItem(typ)`.
+- **Original-Fehler**: Der Ctor zählt `S[0x3EE8]` ohne Bedingung hoch, auch beim Laden: Aus einem
+  Spielstand vom ersten Besuch wird der zweite (Ranama mit Besen statt schwebend).
+  **Korrektur (Port, Standard aus):** `--fix-monastery-load` bzw. `FixMonasteryLoad=1` in
+  `launcher.ini`, im Startmenü unter „Spiel“. Steht der Zähler beim Laden auf 1, bleibt er 1; die
+  Begrüßung läuft noch einmal, weil man auch mitten darin speichern kann. Ab dem zweiten Besuch
+  unverändert. Spielstände, in denen schon 2 steht, ändert die Korrektur nicht.
 - **Original-Eigenheit**: Beide `CActor_SetPos`-Aufrufe in Start schieben nur x, y; die
   Richtung kommt von einem gemeinsamen `PUSH 6` vor der Verzweigung (`0x0040EC79`) → 6.
 - Wartestellen-Ergebnisse werden in Loc06 nirgends geprüft.

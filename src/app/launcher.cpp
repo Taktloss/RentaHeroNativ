@@ -474,6 +474,10 @@ void Launcher::tabOptions() {
     ImGui::SetItemTooltip("Port-Korrektur: Findet der Wegsucher zum Klickpunkt keinen Weg, setzt das\n"
                           "Original die Figur direkt dorthin (z. B. hinter Büsche am Bildrand).\n"
                           "An: Rodrigo bleibt stehen. Aus = wie im Original.");
+    ImGui::Checkbox("Korrektur: Laden im Kloster zählt nicht als neuer Besuch", &s_.fixMonasteryLoad);
+    ImGui::SetItemTooltip("Port-Korrektur: Lädt man einen Spielstand vom ersten Besuch im Kloster, zeigt das\n"
+                          "Original schon den zweiten Besuch.\n"
+                          "An: Es bleibt der erste, die Begrüßung läuft noch einmal. Aus = wie im Original.");
     ImGui::Checkbox("Timer im eigenen Thread wie im Original", &s_.timerThread);
     ImGui::SetItemTooltip("Timer und Tonblenden laufen wie 1999 neben der Spielschleife statt darin.\n"
                           "Aus = empfohlen; im Spiel kaum ein Unterschied (TIMING.md).");

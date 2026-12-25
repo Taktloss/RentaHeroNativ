@@ -49,6 +49,7 @@ bool loadLauncherSettings(const std::filesystem::path& file, LauncherSettings& s
     s.fullscreen = ini.getInt(kSection, "Fullscreen", 0) != 0;
     s.skipIntro = ini.getInt(kSection, "SkipIntro", 0) != 0;
     s.fixWalkJump = ini.getInt(kSection, "FixWalkJump", 0) != 0;
+    s.fixMonasteryLoad = ini.getInt(kSection, "FixMonasteryLoad", 0) != 0;
     s.hotspotKey = ini.getInt(kSection, "HotspotKey", 1) != 0;
     s.timerThread = ini.getString(kSection, "TimerThread", "main") == "original";
     s.display.filter = ini.getString(kSection, "Filter", "original");
@@ -79,6 +80,7 @@ bool saveLauncherSettings(const std::filesystem::path& file, const LauncherSetti
         << "Fullscreen=" << int(s.fullscreen) << '\n'
         << "SkipIntro=" << int(s.skipIntro) << '\n'
         << "FixWalkJump=" << int(s.fixWalkJump) << '\n'
+        << "FixMonasteryLoad=" << int(s.fixMonasteryLoad) << '\n'
         << "HotspotKey=" << int(s.hotspotKey) << '\n'
         << "TimerThread=" << (s.timerThread ? "original" : "main") << '\n'
         << "Filter=" << s.display.filter << '\n'

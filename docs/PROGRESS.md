@@ -482,5 +482,7 @@
   Speichern/Laden in fast jeder Szene. Neue Befehle `expect said`, `look`, `skipping`; `--skip` spielt das
   ganze Spiel mit weggeklickter Sprache. Zeilenabdeckung der Schauplätze 78 % → 98 %. Kein Port-Fehler
   gefunden.
+- 2026-12-25: Port-Korrektur `--fix-monastery-load` / `FixMonasteryLoad` (Standard aus): Laden beim ersten
+  Klosterbesuch bleibt der erste (loc06.md).
 - Nächste Schritte: Startmenü und Windows-Build auf echtem Windows 10/11 testen (Nutzer);
   Spielmenü im Fenster prüfen (Regler ziehen, Namenseingabe).

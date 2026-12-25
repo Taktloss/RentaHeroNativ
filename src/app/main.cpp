@@ -90,6 +90,7 @@ struct Options {
     std::string loadPath;             // --load: diesen Spielstand statt Neues Spiel (Startmenü)
     bool skipIntro = false;           // Port-Option: Neues Spiel ohne Intro (LAUNCHER.md)
     bool fixWalkJump = false;         // Port-Korrektur: Klick ohne Weg → stehen bleiben (PATHFINDING.md)
+    bool fixMonasteryLoad = false;    // Port-Korrektur: Laden im Kloster zählt nicht als Besuch (loc06.md)
     bool timerThread = false;         // --timer-thread original: Timer im eigenen Thread (TIMING.md)
     bool showHotspots = false;        // Prüfung: Hotspots immer zeigen wie mit Tab (HOTSPOTS.md)
     bool fullscreen = false;
@@ -113,7 +114,7 @@ void usage() {
                  "          [--audio3d] [--audio-dump <datei.wav>]\n"
                  "          [--play] [--auto-load|--no-auto-load] [--save-on-close] [--save-dir <Ordner>] [--key-at <bild> <vk>]\n"
                  "          [--walkthrough <skript>] [--virtual-clock <ms>]\n"
-                 "          [--load <spielstand.rah>] [--skip-intro] [--fix-walk-jump] [--show-hotspots] [--fullscreen]\n"
+                 "          [--load <spielstand.rah>] [--skip-intro] [--fix-walk-jump] [--fix-monastery-load] [--show-hotspots] [--fullscreen]\n"
                  "          [--timer-thread <main|original>]\n"
                  "          [--filter <original|smooth|sharp|fsr|xbr|xbrz|hq2x|hq4x|scalefx>] [--crt <off|lottes|geom>]\n"
                  "          [--deband] [--no-integer-scale] [--renderer <gl|sdl>] [--shot <fenster.bmp>] [--sdl-key-at <bild> <alt+f>]\n"
@@ -163,6 +164,10 @@ bool parse(int argc, char** argv, Options& o) {
         }
         if (a == "--fix-walk-jump") {
             o.fixWalkJump = true;
+            continue;
+        }
+        if (a == "--fix-monastery-load") {
+            o.fixMonasteryLoad = true;
             continue;
         }
         if (a == "--show-hotspots") {
@@ -426,6 +431,7 @@ int run(int argc, char** argv) {
         opt.fullscreen = ls.fullscreen;
         opt.skipIntro = ls.skipIntro;
         opt.fixWalkJump = ls.fixWalkJump;
+        opt.fixMonasteryLoad = ls.fixMonasteryLoad;
         opt.timerThread = ls.timerThread;
         opt.play = true;
         opt.autoLoad = false;  // die Wahl im Menü ersetzt AutoLoadGame
@@ -492,6 +498,7 @@ int run(int argc, char** argv) {
     EngineGlobals g;
     g.debug = opt.debug;
     g.fixWalkJump = opt.fixWalkJump;
+    g.fixMonasteryLoad = opt.fixMonasteryLoad;
     // timeGetTime(): Millisekunden als 32-Bit-Zahl (läuft wie das Original nach ~49 Tagen über)
     g.now = [] { return static_cast<std::uint32_t>(SDL_GetTicks()); };
     // Port-Prüfmodus: vorgespulte Uhr (Spielzeit läuft je Bild um --virtual-clock ms weiter);

@@ -22,6 +22,7 @@ struct LauncherSettings {
     bool fullscreen = false;
     bool skipIntro = false;  // Port-Option, Standard aus (originalgetreu: Intro bei Neues Spiel)
     bool fixWalkJump = false;  // Port-Korrektur, Standard aus (PATHFINDING.md)
+    bool fixMonasteryLoad = false;  // Port-Korrektur, Standard aus (loc06.md)
     bool hotspotKey = true;    // Port: Tab gedrückt halten zeigt die Hotspots (Tab ist im Original frei)
     bool timerThread = false;  // TimerThread=original: Timer im eigenen Thread wie 1999 (TIMING.md)
     DisplaySettings display;  // Bildfilter (FILTERS.md)

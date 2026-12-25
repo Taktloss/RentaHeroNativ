@@ -9,6 +9,7 @@
 #         nennt das Hauptkapitel, bis zu dem vorher gespielt wird. Läuft parallel (RAH_JOBS).
 #         `# nach: intro`: neues Spiel mit Intro (ohne --skip-intro), kein Kapitel davor; `# nach: start`: ohne Intro,
 #         kein Kapitel davor.
+# RAH_ARGS: weitere Schalter für das Programm; ein Nebenweg nennt seine mit `# schalter: --…`.
 # RAH_BIN: anderes Programm als ./build/rentahero (z. B. Build mit --coverage).
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -33,6 +34,7 @@ if [ $side = 1 ]; then
   run_side() {  # <Nr> <Skript>
     local after f chapters=() found=0 st=0
     after=$(sed -n 's/^# nach: *\([^ ]*\).*/\1/p' "$2" | head -1)
+    export RAH_ARGS="${RAH_ARGS:-} $(sed -n 's/^# schalter: *//p' "$2" | head -1)"
     [ "$after" = intro ] && { export RAH_INTRO=1; found=1; }
     [ "$after" = start ] && found=1
     [ $found = 0 ] && for f in tests/walkthrough/*.txt; do
@@ -77,5 +79,5 @@ for f in "$@"; do
   fi
 done >> "$tmp/all.txt"
 SDL_VIDEO_DRIVER=${SDL_VIDEO_DRIVER:-offscreen} "${RAH_BIN:-./build/rentahero}" --cd "$cd_src" --common "$common" \
-  --play $([ -n "${RAH_INTRO:-}" ] || echo --skip-intro) --no-auto-load --save-dir "$tmp/save" --hidden --virtual-clock 20 \
+  --play $([ -n "${RAH_INTRO:-}" ] || echo --skip-intro) --no-auto-load --save-dir "$tmp/save" --hidden --virtual-clock 20 ${RAH_ARGS:-} \
   --walkthrough "$tmp/all.txt" 2>&1 | grep -aE '^\[walk|^Schauplatz|Unknown_Event'

@@ -52,7 +52,10 @@ Loc06::Loc06(GameContext& ctx, int scene, int prevScene) : Game(ctx, 6, scene, p
         exit27_ = scene_.getArea("S27_Exit");
     } else {
         sceneNr_ = 26;
-        flag(kVisit) += 1;
+        // Original zählt auch beim Laden (0x0040E730): der erste Besuch wird zum zweiten. Mit der
+        // Port-Korrektur bleibt er der erste, die Begrüßung läuft dann noch einmal.
+        const bool keepFirst = g_.fixMonasteryLoad && ctx.save.restorePos && flag(kVisit) == 1;
+        if (!keepFirst) flag(kVisit) += 1;
         scene_.load("026", flag(kVisit) != 1 ? 2u : 1u);
         getViewObjects();
         if (flag(kVisit) == 1) {

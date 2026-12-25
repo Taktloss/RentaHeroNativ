@@ -1,0 +1,34 @@
+# nach: 04_kanal
+# Nebenweg: Laden beim ersten und zweiten Klosterbesuch mit `--fix-monastery-load`
+# schalter: --fix-monastery-load
+click 046_Lift
+wait
+click 007b_Treppe
+wait
+click GliderLayer
+wait
+click 008_Kloster
+wait
+expect scene 6 26
+expect flag 0x3EE8 1
+save besuch1
+load besuch1
+wait
+expect said 026_ROD_01 026_RAN_01 026_ROD_02 026_RAN_02 026_ROD_03
+expect flag 0x3EE8 1
+look S26_RanTalk 026_ROD_05
+click S26_Exit
+wait
+click GliderLayer
+wait
+click 008_Kloster
+wait
+expect said 026_RAN_03 026_ROD_04
+expect flag 0x3EE8 2
+save besuch2
+load besuch2
+wait
+expect flag 0x3EE8 3
+click S26_Ranama
+wait
+expect scene 6 27

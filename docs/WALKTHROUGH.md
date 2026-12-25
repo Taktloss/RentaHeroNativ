@@ -70,6 +70,7 @@ vorher gespielt wird; dann folgt der Nebenweg. Rückgabe 3, wenn einer fehlschl�
 | `kanalwesen_ohne_sack.txt` | 02 | Kanalwesen, bevor der Sack abgelegt ist (0x3E9C = 0): Stufe 1 → 2, danach nur Kommentar; der Kanal bleibt versperrt |
 | `loui_ohne_ramil.txt` | 02 | zuerst zum Fremden in die Kneipe, ohne Ramil im Büro zu treffen (0x3E84 = 1) – Louis springt in Stufe 8 direkt zum Gang (Original: Durchfall 8 → 9) |
 | `endavin_ohne_teile.txt` | 04 | Busch vor Endavin (Loc28/S31) ohne Teile der Verkleidung: drei Stufen (0x40E8) |
+| `kloster_laden_korrektur.txt` | 04 | Laden beim ersten und zweiten Klosterbesuch mit `--fix-monastery-load` |
 | `kloster_ohne_ring.txt` | 04 | Kloster (Loc06) vor dem Ring (0x3E8C = 0) |
 | `kneipe_gespraeche.txt` | 04 | Loc03/Loc02 abseits der Hauptlinie – Wachen zur Rede stellen (Säbelfrau, 0x3ECC), Gäste, Sancho solange der Fremde da ist (0x3EAC), Sanchos Ohr (0x3EB0), Brust und Bier des Fremden |
 | `kneipe_nach_angriff.txt` | 05 | nach dem Piratenangriff – die Gäste erzählen in zwei Stufen (0x3EA4 1 → 3), danach nur Zufallssätze; Sancho bekommt Gegenstand 13 zurück |
@@ -103,12 +104,13 @@ vorher gespielt wird; dann folgt der Nebenweg. Rückgabe 3, wenn einer fehlschl�
 | `helm_kommentare.txt` | 32 | Geheimraum mit falschem Gegenstand; nach dem Ablegen des Helms gibt es kein Zurück |
 | `endkampf_falscher_helfer.txt` | 33 | falscher Helfer im Endkampf (Jasmin = Nummer 0) setzt die Reihenfolge auf 1 zurück (Loc25 attack: 0x4090 = 1), danach geht es mit der richtigen Reihenfolge trotzdem zu Ende |
 
-Stand 2026-12-25: alle 39 fehlerfrei; sie laufen parallel (`RAH_JOBS`, höchstens 12 von selbst).
+Stand 2026-12-25: alle 40 fehlerfrei; sie laufen parallel (`RAH_JOBS`, höchstens 12 von selbst).
 `RAH_LOG_DIR=<Ordner>` behält die vollständigen Ausgaben, `RAH_BIN` wählt ein anderes Programm.
 Kopfzeile `# nach: intro` = neues Spiel mit Intro, `# nach: start` = ohne Intro, beide ohne Kapitel davor.
 
 Beobachtung: Laden im Kloster 6/26 beim ersten Besuch macht daraus den zweiten (`S[0x3EE8]` 1 → 2).
-Das Original zählt im Konstruktor `0x0040E730` ohne Bedingung hoch, verhält sich also genauso.
+Das Original zählt im Konstruktor `0x0040E730` ohne Bedingung hoch, verhält sich also genauso. Mit `--fix-monastery-load` bleibt es der erste (Nebenweg
+`kloster_laden_korrektur.txt`; Schalter nennt die Kopfzeile `# schalter: …`).
 
 ## Ungeduldiger Spieler (`--skip`)
 `tools/walkthrough.sh --skip RentAHero <Common>` spielt das ganze Spiel und klickt alle 300 ms, solange
