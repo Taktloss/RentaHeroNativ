@@ -2,16 +2,15 @@
 // __ftol (MSVC-Laufzeit 0x0044F08C): double → int mit Abschneiden Richtung 0
 #pragma once
 
-#include <climits>
-#include <cmath>
+#include <cstdint>
 
 namespace rah {
 
-// Außerhalb des int-Bereichs und NaN: „integer indefinite“ 0x80000000 (FISTP)
+// orig: Rent-A-Hero.exe 0x0044F08C __ftol – FISTP mit 64 Bit (0x0044F0A5), zurück kommt die untere
+// Hälfte (eax). Außerhalb von int64, ∞ und NaN: 0x8000000000000000 → 0, nicht 0x80000000.
 inline int ftol(double v) {
-    const double t = std::trunc(v);
-    if (!(t >= -2147483648.0 && t <= 2147483647.0)) return INT_MIN;
-    return static_cast<int>(t);
+    if (!(v >= -9223372036854775808.0 && v < 9223372036854775808.0)) return 0;
+    return static_cast<int>(static_cast<std::uint32_t>(static_cast<std::int64_t>(v)));
 }
 
 // Betrag wie CDQ/XOR/SUB: abs(INT_MIN) bleibt INT_MIN

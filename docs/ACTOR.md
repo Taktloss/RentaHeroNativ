@@ -145,8 +145,11 @@ Sofort-Flag → `CEvent_Fire`; danach `+0x1AE8 = 1`. `CSzene_DispatchEvents` lö
    hinter der Figur (je Richtung, **vorzeichenlose** Grenzen 1…639/1…359), sonst zur Figur.
 
 **Original-Verhalten:** Bei `Zpos == 0` bleibt der Laufmodus 0 (senkrecht). Ein rein
-waagerechter Weg ergibt `vy = 0` → `k = dy = 0` → `|dx| / 0 = ∞` → `__ftol` = `0x80000000`:
-die Figur springt ins Nirgendwo. Port bildet das nach (Test `actor_walk_without_zpos_…`).
+waagerechter Weg ergibt `vy = 0` → `k = dy = 0` → `|dx| / 0 = ∞` → `__ftol` = 0
+(`0x0044F0A5`: `fistp` mit **64 Bit** → `0x8000000000000000`, zurück kommt nur die untere Hälfte):
+die Figur tritt auf der Stelle (Test `actor_walk_without_zpos_…`). Ebenso `0 / 0` = NaN → 0, wenn ein
+Wegpunkt genau auf dem Fuß liegt (z. B. Ankunft in Loc 8/S100). Bis 2026-12-25 rechnete der Port
+hier mit `0x80000000`; die Figur verschwand für ein Bild vom Schirm.
 
 ## Sprechen (CSpeech, Sprecher = Held)
 `0x00435E00(lippendaten, rate, audio)` (`0x00435DF0` = ohne): Drehen aus, `+0x1ADC = 1`,

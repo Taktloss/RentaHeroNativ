@@ -59,7 +59,7 @@ void Loc35::destroyLocal() {
 }
 
 void Loc35::start() {
-    if (music_) music_->play();  // vtable +0x10
+    if (music_) music_->playLoop();  // vtable +0x10
     setEventProc(&Loc35::onEvent);
     scene_.disableAll();
     if (auto* bar = scene_.inventory()) {

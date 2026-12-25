@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include <climits>
+#include <cmath>
 #include <vector>
 
+#include "core/ftol.hpp"
 #include "engine/actor.hpp"
 #include "engine/pathfinder.hpp"
 #include "test.hpp"
@@ -217,9 +219,16 @@ TEST(actor_walk_cancel_moves_event) {
     CHECK(fired.size() == 1 && fired[0].second == 0x2A);
 }
 
+TEST(ftol_returns_low_half_of_int64) {
+    CHECK(ftol(1.9) == 1 && ftol(-1.9) == -1);
+    CHECK(ftol(4294967296.0 + 5.0) == 5);
+    CHECK(ftol(2147483648.0) == INT_MIN);
+    CHECK(ftol(HUGE_VAL) == 0 && ftol(-HUGE_VAL) == 0 && ftol(std::nan("")) == 0);
+}
+
 TEST(actor_walk_without_zpos_divides_by_zero) {
     // Zpos 0: Ziel direkt, ohne FaceTowards → Laufmodus 0 (senkrecht); rein waagerechter Weg
-    // teilt durch 0, __ftol(∞) = 0x80000000 (Original-Verhalten)
+    // teilt durch 0, __ftol(∞) = 0 (64-Bit-FISTP, untere Hälfte): Figur tritt auf der Stelle
     OneFs fs;
     fs.data = a16(105);
     EngineGlobals g;
@@ -236,5 +245,5 @@ TEST(actor_walk_without_zpos_divides_by_zero) {
     CHECK(a.walkMode == 0 && a.targetX == 160);
     clock += 100;
     a.update(g);
-    CHECK(a.footX == 100 + INT_MIN && a.footY == 200);
+    CHECK(a.footX == 100 && a.footY == 200 && a.targetX == 160);
 }

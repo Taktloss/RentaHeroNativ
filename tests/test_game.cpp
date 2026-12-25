@@ -169,7 +169,7 @@ TEST(loc40_intro_s116_prev_scene_quirk) {
 }
 
 TEST(loc40_intro_cues_and_music) {
-    for (const auto& [scene, n] : {std::pair{114, 45}, std::pair{115, 52}, std::pair{116, 4}}) {
+    for (const auto& [scene, n] : {std::pair{114, 44}, std::pair{115, 52}, std::pair{116, 4}}) {
         Rig r(10);
         Mixer mixer;
         AudioManager mgr(r.g, &mixer);

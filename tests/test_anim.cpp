@@ -172,6 +172,24 @@ TEST(anim_stop_fires_end) {
     CHECK(r.fired.size() == 1 && r.fired[0].first == 5);
 }
 
+TEST(event_periodic_timer_coalesces_backlog) {
+    EngineGlobals g;
+    std::uint32_t clock = 1000;
+    g.now = [&] { return clock; };
+    Event tick;
+    setEventTimer(g, tick, 40, 1);
+    clock += 10010;  // 10 s Stillstand (Dialog offen)
+    pollTimers(g);
+    CHECK(tick.pending);
+    tick.pending = false;
+    clock += 20;
+    pollTimers(g);
+    CHECK(!tick.pending);  // kein Nachholen
+    clock += 10;           // Raster 1000 + n · 40 bleibt erhalten
+    pollTimers(g);
+    CHECK(tick.pending);
+}
+
 TEST(event_timer_oneshot_and_periodic) {
     EngineGlobals g;
     std::uint32_t clock = 1000;

@@ -299,7 +299,7 @@ void Loc28::start32() {
         if (prevScene_ == kScene31)
             hero_->setPosDir(0x69, 0x167, 6);
         else if (prevScene_ == 0x21)
-            hero_->setPosDir(0xF7, 0x112, 6);
+            hero_->setPosDir(0xF7, 0x112, 0);  // 0x0042D810
     }
     if (flag(kFirst32) != 0) {
         flag(kFirst32) = 0;

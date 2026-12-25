@@ -156,7 +156,6 @@ Loc40::Loc40(GameContext& ctx, int scene, int prevScene) : Game(ctx, 40, scene, 
         cueEx(1244, 0xC8, 1, 100, 0, 0, 0, -0.1f, 0, -0.2f);
         cueEx(1260, 0xB8, 1, 100, 0, 0, 0, -0.1f, 0, -0.2f);
         cueEx(1270, 0xC4, 0, 1, 1000, 0, 0, 0, 0, 0);
-        cueEx(1270, 0xC4, 0, 1, 1000, 0, 0, 0, 0, 0);
     } else if (sceneNr_ == 115) {
         anim_ = loadAnim("S115_IntroPart2");
         playMusic("Loc36_IntroDragonAttack");

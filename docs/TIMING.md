@@ -112,6 +112,9 @@ Port (Entscheidung 2026-10-27): Fälligkeit millisekundengenau ab Startzeit wie
 Ereignisse werden wie im Original nur markiert und in `CSzene_DispatchEvents` ausgelöst;
 Sofort-Flag-Ereignisse beim nächsten Schleifendurchlauf statt im Timer-Thread (entfernt
 die Race). Schalter `timer_thread = original` (Standard aus): echte Threads wie 1999.
+Periodische Timer: ein Rückstand (Dialog offen, Fenster gezogen) ergibt wie im Original **ein**
+Ereignis (`pending` ist nur ein Merker); das Raster der Fälligkeiten bleibt.
+**Der Schalter ist nicht umgesetzt** (Stand 2026-12-25).
 Offen: wie oft das Sofort-Flag bei Timern überhaupt vorkommt (Phase 4).
 
 ## Spiel-Tick: `CGame_Tick` (`0x00440B80`)

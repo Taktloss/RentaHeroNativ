@@ -86,7 +86,10 @@ void pollTimers(EngineGlobals& g) {
         const std::uint32_t now = g.now();
         if (static_cast<std::int32_t>(now - e->timerDue) < 0) continue;
         if (e->timerPeriodic) {
-            e->timerDue += e->timerDelay;
+            // Rückstand (Dialog offen, Fenster gezogen) fällt zusammen: der Timer-Thread des Originals
+            // setzt nur pending = 1; das Raster der Fälligkeiten bleibt
+            const std::uint32_t step = e->timerDelay ? e->timerDelay : 1;
+            e->timerDue += ((now - e->timerDue) / step + 1) * step;
         } else {
             e->timerRunning = false;  // CTimer_Callback: einmalig → Kennung 0
             std::erase(g.runningTimers, e);
