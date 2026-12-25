@@ -63,6 +63,10 @@ std::unique_ptr<IsoFileSystem> IsoFileSystem::open(const std::filesystem::path& 
     }
     fs->file_.open(image, std::ios::binary);
     if (!fs->file_) return fail("Image nicht lesbar: " + image.string());
+    fs->file_.seekg(0, std::ios::end);
+    const auto end = static_cast<std::streamoff>(fs->file_.tellg());
+    if (end < 0) return fail("Image nicht lesbar: " + image.string());
+    fs->imageSize_ = static_cast<std::uint64_t>(end);
 
     // Datenträgerbeschreibungen ab Sektor 16: Primär (1), Joliet = Ergänzung (2) mit
     // Escape-Sequenz %/@, %/C oder %/E.
@@ -85,6 +89,9 @@ std::unique_ptr<IsoFileSystem> IsoFileSystem::open(const std::filesystem::path& 
 }
 
 bool IsoFileSystem::readSectors(std::uint32_t lba, std::uint32_t bytes, Bytes& out) const {
+    // Größe aus dem Verzeichnis nicht ungeprüft anfordern (beschädigtes Abbild: bis 4 GB)
+    const std::uint64_t sectors = (static_cast<std::uint64_t>(bytes) + kSector - 1) / kSector;
+    if ((lba + sectors) * static_cast<std::uint64_t>(sectorSize_) > imageSize_ + static_cast<std::uint64_t>(sectorSize_)) return false;
     out.resize(bytes);
     std::uint32_t done = 0;
     while (done < bytes) {
@@ -114,6 +121,7 @@ IsoFileSystem::Dir* IsoFileSystem::loadDir(const std::string& key, std::uint32_t
         }
         if (pos + len > data.size() || len < 34) break;
         const std::uint8_t nameLen = data[pos + 32];
+        if (33u + nameLen > len) break;  // Name ragt aus dem Satz
         const std::uint8_t* namePtr = &data[pos + 33];
         if (!(nameLen == 1 && (namePtr[0] == 0 || namePtr[0] == 1))) {
             Entry e;

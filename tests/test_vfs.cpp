@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include <filesystem>
+#include <fstream>
+#include <random>
 #include "core/strings.hpp"
 #include "test.hpp"
 #include "vfs/cue.hpp"
@@ -7,6 +10,17 @@
 #include "vfs/vfs.hpp"
 
 using namespace rah;
+
+TEST(cue_finds_image_ignoring_case_and_folder) {
+    const auto dir = std::filesystem::temp_directory_path() / ("rah_cue_case_test" + std::to_string(std::random_device{}()));
+    std::filesystem::create_directories(dir);
+    std::ofstream(dir / "cd1.bin") << "x";
+    for (const char* n : {"CD1.BIN", "C:\\\\Spiele\\\\Cd1.bin"}) {
+        const auto t = parseCue("FILE \"" + std::string(n) + "\" BINARY\nTRACK 01 MODE1/2048\n", dir);
+        CHECK(t && std::filesystem::exists(t->binFile));
+    }
+    std::filesystem::remove_all(dir);
+}
 
 TEST(cue_mode2) {
     const auto t = parseCue("FILE \"Rent a Hero CD1.bin\" BINARY\r\n  TRACK 01 MODE2/2352\r\n    INDEX 01 00:00:00\r\n", "/x");

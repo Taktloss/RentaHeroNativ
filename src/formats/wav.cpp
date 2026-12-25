@@ -38,6 +38,7 @@ std::optional<Wave> parseWave(std::span<const std::uint8_t> f, std::string* erro
     if (!haveFmt || !haveData) return fail("fmt- oder data-Block fehlt");
     if (w.formatTag != 1 || (w.bits != 8 && w.bits != 16) || w.channels < 1 || w.channels > 2 || w.avgBytesPerSec == 0)
         return fail("nur PCM 8/16 Bit mono/stereo unterstützt");  // in den Daten nur PCM mono
+    if (w.rate <= 0 || w.blockAlign != w.channels * (w.bits / 8)) return fail("fmt-Angaben widersprüchlich");
     w.durationMs = static_cast<std::uint32_t>(static_cast<std::uint64_t>(w.data.size()) * 1000 / w.avgBytesPerSec);
     return w;
 }

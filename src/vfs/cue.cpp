@@ -22,6 +22,20 @@ bool modeLayout(const std::string& mode, unsigned& size, unsigned& offset) {
 
 }  // namespace
 
+// Port: Schreibweise und Ordner der CUE stimmen oft nicht (CD1.BIN/cd1.bin, C:\\…\\cd1.bin) → sonst im
+// CUE-Ordner nach dem reinen Dateinamen suchen, ohne Groß-/Kleinschreibung
+static std::filesystem::path findImage(const std::filesystem::path& baseDir, const std::string& name) {
+    const std::filesystem::path direct = baseDir / name;
+    std::error_code ec;
+    if (std::filesystem::is_regular_file(direct, ec)) return direct;
+    const auto cut = name.find_last_of("/\\");
+    const std::string key = toUpperAscii(cut == std::string::npos ? name : name.substr(cut + 1));
+    std::filesystem::directory_iterator e(baseDir.empty() ? std::filesystem::path(".") : baseDir, ec);
+    for (const std::filesystem::directory_iterator end; !ec && e != end; e.increment(ec))
+        if (toUpperAscii(e->path().filename().string()) == key) return e->path();
+    return direct;
+}
+
 std::optional<CueTrack> parseCue(const std::string& text, const std::filesystem::path& baseDir) {
     std::istringstream in(text);
     std::string line;
@@ -41,7 +55,7 @@ std::optional<CueTrack> parseCue(const std::string& text, const std::filesystem:
             } else {
                 ls >> name;
             }
-            currentFile = baseDir / name;
+            currentFile = findImage(baseDir, name);
         } else if (keyword == "TRACK") {
             std::string number, mode;
             ls >> number >> mode;

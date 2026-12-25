@@ -14,8 +14,9 @@ std::filesystem::path DirFileSystem::resolve(std::string_view path) const {
         auto [it, inserted] = cache_.try_emplace(cur);
         if (inserted) {
             std::error_code ec;
-            for (const auto& e : std::filesystem::directory_iterator(cur, ec)) {
-                const std::string name = e.path().filename().string();
+            // increment(ec): der Bereichs-for würde bei einem Lesefehler trotz ec werfen
+            for (std::filesystem::directory_iterator e(cur, ec), end; !ec && e != end; e.increment(ec)) {
+                const std::string name = e->path().filename().string();
                 it->second.emplace(fileNameKey(name), name);
             }
         }
@@ -32,7 +33,8 @@ bool DirFileSystem::exists(std::string_view path) const {
 
 std::optional<Bytes> DirFileSystem::read(std::string_view path) const {
     const auto p = resolve(path);
-    if (p.empty() || std::filesystem::is_directory(p)) return std::nullopt;
+    std::error_code ec;
+    if (p.empty() || std::filesystem::is_directory(p, ec)) return std::nullopt;
     return readFile(p);
 }
 
@@ -41,8 +43,8 @@ std::vector<std::string> DirFileSystem::list(std::string_view dir) const {
     const auto p = resolve(dir);
     std::error_code ec;
     if (p.empty()) return names;
-    for (const auto& e : std::filesystem::directory_iterator(p, ec)) {
-        names.push_back(e.path().filename().string());
+    for (std::filesystem::directory_iterator e(p, ec), end; !ec && e != end; e.increment(ec)) {
+        names.push_back(e->path().filename().string());
     }
     return names;
 }

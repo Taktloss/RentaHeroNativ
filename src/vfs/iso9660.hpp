@@ -46,6 +46,7 @@ private:
 
     mutable std::ifstream file_;
     mutable std::mutex mutex_;
+    std::uint64_t imageSize_ = 0;
     unsigned sectorSize_ = 2048;
     unsigned dataOffset_ = 0;
     bool joliet_ = false;

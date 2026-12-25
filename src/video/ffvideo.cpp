@@ -170,6 +170,7 @@ private:
     }
 
     void convert(std::vector<std::uint8_t>& rgb) {
+        if (frame_->width != width_ || frame_->height != height_) return;  // beschädigter Strom
         sws_ = sws_getCachedContext(sws_, width_, height_, static_cast<AVPixelFormat>(frame_->format), width_, height_,
                                     AV_PIX_FMT_RGB24, SWS_POINT, nullptr, nullptr, nullptr);
         if (!sws_) return;
