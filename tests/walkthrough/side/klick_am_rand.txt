@@ -1,0 +1,11 @@
+# nach: 01_buero
+# Nebenweg: Klick auf den Bildrand (oberste Zeile, linke Spalte) hält das Spiel nicht an
+clickxy 20 60
+wait
+clickxy 0 70
+wait
+clickxy 0 300
+wait
+clickxy 639 60
+wait
+note Rand geprüft

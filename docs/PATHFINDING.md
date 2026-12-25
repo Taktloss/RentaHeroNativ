@@ -30,6 +30,8 @@ In `CActor_WalkCore` (SCRIPTING.md), wenn Wegkarte und Wegsucher vorhanden:
 1. Ziel einrasten (Disassembly `0x00435057`ff.): solange nicht frei `y++` bis 355
    (sonst `y` zurück), dann solange nicht frei `y--` bis 5 (sonst zurück), dann `x++` bis
    635, dann `x--` bis 5. (Erst nach unten, dann nach oben, dann rechts, dann links.)
+   Vergleiche **mit** Vorzeichen (`JGE`/`JLE`). Der Port verglich bis v0.1.3 ohne: ein Klick auf y = 0
+   oder x = 0 in einer gesperrten Spalte/Zeile hielt das Spiel sekundenlang an (behoben 2026-12-25).
 2. Pixel der **Wegkarte** am Ziel = 0 → sofort Ereignis 0x29, kein Laufen.
 3. `CPathFinder_Find(start, ziel)` (`0x00444E20`); läuft die Figur schon
    (`+0x1AE0/+0x1AE4` ≠ 0) und schlägt die Suche fehl, zweiter Versuch vom bisherigen
@@ -83,8 +85,8 @@ abwärts bis `+0xE4`.
   - nur in geschlossener Liste: Vergleich erfolgt fälschlich mit Knoten 0, der nie
     beschrieben wird. Die Debug-CRT füllt `malloc`-Speicher mit `0xCD` →
     `g(0) = 0xCDCDCDCD < 0` → Bedingung nie wahr, geschlossene Knoten werden nie
-    wieder geöffnet. Port: diesen Zweig als „nie“ nachbilden (UNVERIFIED: Laufzeitprüfung
-    des Speicherinhalts).
+    wieder geöffnet. Port: diesen Zweig als „nie“ nachbilden (Füllbyte an `0x00476F5E`,
+    `_memset` in `0x00450060`).
   - danach Knoten in die geschlossene Liste (`0x00445B40`).
 - Ende, wenn die offene Liste leer ist. `+0x0C` = zuletzt entnommener Knoten.
   Pool voll (72 000) → `0x004458C0` liefert 0 (bei 14 400 Zellen praktisch unerreichbar).
@@ -117,7 +119,7 @@ statt den Speicher zu beschädigen. Den Absturz nachzubilden ist nicht sinnvoll.
 Wörtlich: Raster `PathGrid` in `EngineGlobals` (global wie `g_PathGrid`), Knoten-Pool ab 1,
 Indexliste mit offener Liste (aufsteigend) und geschlossenem Stapel, Einfügen/Entfernen mit
 Verschiebung, In-place-Update ohne Neusortierung, Vergleich mit Knoten 0 bei nur
-geschlossenen Knoten (Knoten 0 = `0xCDCDCDCD`, UNVERIFIED), veralteter Knoten beim Einfügen
+geschlossenen Knoten (Knoten 0 = `0xCDCDCDCD`), veralteter Knoten beim Einfügen
 im unerreichbaren Zweig. Abweichungen: Rasterzugriffe außerhalb gelten als gesperrt; mehr
 als 19 Wegpunkte werden angehängt statt `+0xC0` ff. zu überschreiben. Sichtlinie mit
 vorzeichenbehafteter Division (`IDIV`) und `SAR` (Abrunden), Heuristik `ftol(√(dx²+dy²)·1000)`

@@ -348,35 +348,35 @@ bool Actor::walkCore(int px, int py, bool fresh, bool fromClick) {
         targetY = py;
         return true;
     }
-    // Ziel einrasten: unten, oben, rechts, links (vorzeichenlose Vergleiche)
+    // Ziel einrasten: unten, oben, rechts, links (Vergleiche mit Vorzeichen: JGE 0x00435067/0x004350C2,
+    // JLE 0x00435093/0x004350F0)
     const PathGrid& grid = g_.pathGrid;
-    unsigned ty = static_cast<unsigned>(py), tx = static_cast<unsigned>(px);
-    while (!pathCellFree(grid, px, static_cast<int>(ty))) {
-        if (0x163 < ++ty) {
-            ty = static_cast<unsigned>(py);
+    int sx = px, sy = py;
+    while (!pathCellFree(grid, px, sy)) {
+        if (++sy > 0x163) {
+            sy = py;
             break;
         }
     }
-    while (!pathCellFree(grid, px, static_cast<int>(ty))) {
-        if (--ty < 5) {
-            ty = static_cast<unsigned>(py);
+    while (!pathCellFree(grid, px, sy)) {
+        if (--sy < 5) {
+            sy = py;
             break;
         }
     }
-    while (!pathCellFree(grid, static_cast<int>(tx), static_cast<int>(ty))) {
-        if (0x27B < ++tx) {
-            tx = static_cast<unsigned>(px);
+    while (!pathCellFree(grid, sx, sy)) {
+        if (++sx > 0x27B) {
+            sx = px;
             break;
         }
     }
-    while (!pathCellFree(grid, static_cast<int>(tx), static_cast<int>(ty))) {
-        if (--tx < 5) {
-            tx = static_cast<unsigned>(px);
+    while (!pathCellFree(grid, sx, sy)) {
+        if (--sx < 5) {
+            sx = px;
             break;
         }
     }
-    const int sx = static_cast<int>(tx), sy = static_cast<int>(ty);
-    // UNVERIFIED: Pixel außerhalb der Karte liest das Original aus fremdem Speicher
+    // Port-Schutz: Klicks (0…639 × 0…359) und Laufziele der Schauplätze liegen immer auf der Karte (RANDFAELLE.md)
     const bool onMap = sx >= 0 && sx < ZMap::kWidth && sy >= 0 && sy < ZMap::kHeight;
     if (!onMap || pathMap->at(sx, sy) == 0) {
         fireWalkEvent(0x29);

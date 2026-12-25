@@ -219,6 +219,31 @@ TEST(actor_walk_cancel_moves_event) {
     CHECK(fired.size() == 1 && fired[0].second == 0x2A);
 }
 
+// Klick auf den linken Rand bzw. die oberste Zeile, Zeile/Spalte ganz gesperrt: Ziel bleibt, kein
+// Lauf. Mit vorzeichenlosem Zähler lief die Suche unter 0 weiter (Sekunden Stillstand).
+TEST(actor_click_on_blocked_edge_stops_at_once) {
+    OneFs fs;
+    fs.data = a16(105);
+    EngineGlobals g;
+    Actor a(g);
+    std::string err;
+    REQUIRE(a.load(FoundFile{&fs, "R.a16"}, 0, &err));
+    a.setType(2);
+    ZMap m = openMap();
+    wall(m, 0, 639, 0, 179);  // begehbar nur 80…120 × 180…220 (Standplatz)
+    wall(m, 0, 639, 221, 359);
+    wall(m, 0, 79, 180, 220);
+    wall(m, 121, 639, 180, 220);
+    a.setPathMap(&m);
+    a.zpos = 100;
+    a.zoomVal = 100;
+    a.setPos(100, 200);
+    for (auto [x, y] : {std::pair{0, 100}, {300, 0}, {0, 0}, {639, 0}, {0, 359}}) {
+        CHECK(!a.walkToClick(x, y));
+        CHECK(a.footX == 100 && a.footY == 200 && a.targetX == 0 && a.targetY == 0);
+    }
+}
+
 TEST(ftol_returns_low_half_of_int64) {
     CHECK(ftol(1.9) == 1 && ftol(-1.9) == -1);
     CHECK(ftol(4294967296.0 + 5.0) == 5);

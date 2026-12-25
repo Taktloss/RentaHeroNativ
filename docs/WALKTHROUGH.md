@@ -65,6 +65,7 @@ vorher gespielt wird; dann folgt der Nebenweg. Rückgabe 3, wenn einer fehlschl�
 |---|---|---|
 | `intro_ansehen.txt` | intro | Intro ohne Eingabe – Loc40/S114, Gleiter (Loc35), Teil 2, Drachenhöhle (Loc37, der Held geht nach zwei Aufforderungen selbst hinein), Loc40/S116, dann erster Tag im Büro |
 | `intro_spielen.txt` | intro | Intro mit Eingaben – Teil 1 wegklicken, Blaster in Loc35 benutzen, Gleiter und Höhle in Loc37 |
+| `klick_am_rand.txt` | 01 | Klick auf den Bildrand (oberste Zeile, linke Spalte) hält das Spiel nicht an |
 | `buero_kommentare.txt` | start | alle Kommentare im Büro (Loc04/S6), am Schreibtisch und stehend; Smashville 1/7, 1/1007, 1/9 |
 | `buero_ramil.txt` | 02 | Tür, Zeitung und Fass, während Ramil im Büro sitzt (Loc04, Ansicht BgRamTalk) |
 | `kanalwesen_ohne_sack.txt` | 02 | Kanalwesen, bevor der Sack abgelegt ist (0x3E9C = 0): Stufe 1 → 2, danach nur Kommentar; der Kanal bleibt versperrt |
@@ -104,7 +105,7 @@ vorher gespielt wird; dann folgt der Nebenweg. Rückgabe 3, wenn einer fehlschl�
 | `helm_kommentare.txt` | 32 | Geheimraum mit falschem Gegenstand; nach dem Ablegen des Helms gibt es kein Zurück |
 | `endkampf_falscher_helfer.txt` | 33 | falscher Helfer im Endkampf (Jasmin = Nummer 0) setzt die Reihenfolge auf 1 zurück (Loc25 attack: 0x4090 = 1), danach geht es mit der richtigen Reihenfolge trotzdem zu Ende |
 
-Stand 2026-12-25: alle 40 fehlerfrei; sie laufen parallel (`RAH_JOBS`, höchstens 12 von selbst).
+Stand 2026-12-25: alle 41 fehlerfrei; sie laufen parallel (`RAH_JOBS`, höchstens 12 von selbst).
 `RAH_LOG_DIR=<Ordner>` behält die vollständigen Ausgaben, `RAH_BIN` wählt ein anderes Programm.
 Kopfzeile `# nach: intro` = neues Spiel mit Intro, `# nach: start` = ohne Intro, beide ohne Kapitel davor.
 
