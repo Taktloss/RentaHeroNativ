@@ -3,7 +3,9 @@
 
 #include <cstdio>
 #include <cstring>
+#include <filesystem>
 #include <fstream>
+#include <system_error>
 
 #include "engine/actor.hpp"
 #include "engine/inventory.hpp"
@@ -119,8 +121,17 @@ bool saveWrite(GameContext& ctx) {
     Game* game = ctx.current.get();
     if (!game || !game->hero() || !game->hero()->active) return false;
     SaveGlobals& s = ctx.save;
-    std::ofstream o(s.path, std::ios::binary | std::ios::trunc);  // CREATE_ALWAYS
-    if (!o) return false;
+    // Original: CREATE_ALWAYS direkt auf die Datei. Port: erst daneben schreiben, dann umbenennen –
+    // ein Schreibfehler (Platte voll) zerstört so nicht den alten Stand
+    const std::string tmp = s.path + ".tmp";
+    auto fail = [&] {
+        std::fprintf(stderr, "Spielstand %s nicht geschrieben\n", s.path.c_str());
+        std::error_code ec;
+        std::filesystem::remove(tmp, ec);
+        return false;
+    };
+    std::ofstream o(tmp, std::ios::binary | std::ios::trunc);
+    if (!o) return fail();
     s.version = 1;
     const Actor* h = game->hero();
     s.x = h->footX;
@@ -143,7 +154,12 @@ bool saveWrite(GameContext& ctx) {
     const int sc = ctx.scene.sceneNumber();
     if (sc >= 0 && sc < 4000) ctx.state.at(static_cast<std::size_t>(sc) * 4) = game->hintCountdown();
     for (std::size_t i = 0; i < GameState::kSize; i += 4) put32(o, ctx.state.at(i));
-    return static_cast<bool>(o);
+    o.close();
+    if (!o) return fail();
+    std::error_code ec;
+    std::filesystem::rename(tmp, s.path, ec);
+    if (ec) return fail();
+    return true;
 }
 
 void saveProcess(GameContext& ctx) {
@@ -154,6 +170,7 @@ void saveProcess(GameContext& ctx) {
         s.request = 0;
         dropCurrent(ctx);
         if (saveRead(ctx)) switchLocation(ctx);
+        else std::fprintf(stderr, "Spielstand %s nicht geladen\n", s.path.c_str());
         return;
     case 2:
         s.request = 0;

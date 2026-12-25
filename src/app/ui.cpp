@@ -156,8 +156,8 @@ void GameOverlay::changed(const std::string& label) {
 bool GameOverlay::handleEvent(const SDL_Event& ev) {
     // Tab gedrückt halten: Hotspots (HOTSPOTS.md). Das Original wertet VK_TAB nicht aus
     // (0x0044CE50/0x0044CF00), das Spiel bekommt die Taste deshalb nicht
-    if ((ev.type == SDL_EVENT_KEY_DOWN || ev.type == SDL_EVENT_KEY_UP) && ev.key.key == SDLK_TAB && !open_ &&
-        s_.hotspotKey) {
+    if ((ev.type == SDL_EVENT_KEY_DOWN || ev.type == SDL_EVENT_KEY_UP) && ev.key.key == SDLK_TAB &&
+        s_.hotspotKey && (!open_ || (hotspots_ && ev.type == SDL_EVENT_KEY_UP))) {
         hotspots_ = ev.type == SDL_EVENT_KEY_DOWN;
         return true;
     }

@@ -38,7 +38,7 @@ struct DialogQueue {
     std::string error;
 };
 struct DialogCall {
-    DialogQueue* q;
+    std::shared_ptr<DialogQueue> q;  // der Dialog kann das Startmenü überleben
     DialogResult::Target target;
 };
 
@@ -91,7 +91,7 @@ std::vector<SaveEntry> scanSaves(const std::string& dir, SaveEntry& exitSave) {
     auto entry = [](const std::string& path) {
         SaveEntry e;
         e.path = path;
-        if (std::filesystem::exists(path)) {
+        if (std::error_code ec; std::filesystem::exists(path, ec)) {
             e.used = true;
             if (auto h = readSaveHeader(path)) e.name = cp1252ToUtf8(saveName(h->name));
             e.time = fileTime(path);
@@ -160,7 +160,7 @@ private:
     SaveEntry exitSave_;
     int selected_ = -1;
     std::string pathInput_, commonInput_, saveDirInput_;
-    DialogQueue dialogs_;
+    std::shared_ptr<DialogQueue> dialogs_ = std::make_shared<DialogQueue>();
     std::string message_;
     bool firstFrame_ = true, gotoData_ = false;
     int forceTab_ = -1;  // Prüfmodus RAH_LAUNCHER_SHOT
@@ -176,7 +176,7 @@ private:
 };
 
 void Launcher::openFolder(DialogResult::Target t, const std::string& startDir) {
-    auto* call = new DialogCall{&dialogs_, t};
+    auto* call = new DialogCall{dialogs_, t};
     SDL_ShowOpenFolderDialog(onDialog, call, win_, startDir.empty() ? nullptr : startDir.c_str(), false);
 }
 
@@ -185,18 +185,18 @@ void Launcher::openImage() {
         {"CD-Abbild (*.cue, *.iso)", "cue;iso;CUE;ISO"},
         {"Alle Dateien", "*"},
     };
-    auto* call = new DialogCall{&dialogs_, DialogResult::AddSource};
+    auto* call = new DialogCall{dialogs_, DialogResult::AddSource};
     SDL_ShowOpenFileDialog(onDialog, call, win_, filters, 2, nullptr, true);
 }
 
 void Launcher::pollDialogs() {
     std::vector<DialogResult> rs;
     {
-        std::lock_guard lock(dialogs_.m);
-        rs.swap(dialogs_.results);
-        if (!dialogs_.error.empty()) {
-            message_ = dialogs_.error + " – Pfad bitte eintippen.";
-            dialogs_.error.clear();
+        std::lock_guard lock(dialogs_->m);
+        rs.swap(dialogs_->results);
+        if (!dialogs_->error.empty()) {
+            message_ = dialogs_->error + " – Pfad bitte eintippen.";
+            dialogs_->error.clear();
         }
     }
     for (auto& r : rs) {
@@ -437,9 +437,11 @@ void Launcher::tabData() {
             s_.common = commonInput_;
         ImGui::SameLine();
         if (ImGui::Button("Durchsuchen …##common")) openFolder(DialogResult::Common, s_.common);
-        if (haveCommon())
-            ImGui::TextColored(std::filesystem::is_directory(s_.common) ? kOk : kBad, "%s",
-                               std::filesystem::is_directory(s_.common) ? "Ordner vorhanden" : "Ordner nicht gefunden");
+        if (haveCommon()) {
+            std::error_code ec;
+            const bool ok = std::filesystem::is_directory(s_.common, ec);
+            ImGui::TextColored(ok ? kOk : kBad, "%s", ok ? "Ordner vorhanden" : "Ordner nicht gefunden");
+        }
         ImGui::Unindent();
     }
 }

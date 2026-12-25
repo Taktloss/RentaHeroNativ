@@ -111,9 +111,9 @@ TEST(audio_fade_tick_steps_and_clamps) {
 TEST(audio_buffer_end_event_after_duration) {
     Rig r;
     auto f = r.put("A.WAV", wav8(22050));  // 1000 ms
+    Event e;  // vor dem Puffer: dessen Destruktor meldet das Ende noch an e
     AudioBuffer b;
     REQUIRE(b.open(&f, r.mgr.get(), kAudioSfx));
-    Event e;
     e.setHandler(9);
     std::vector<int> fired;
     r.g.eventProc = [&](Event& ev, int t) { fired.push_back(ev.param * 100 + t); };

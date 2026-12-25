@@ -45,6 +45,8 @@ sind im Release funktionslos.
 Weitere Accelerator-Einträge ohne Handler: Ctrl+A (40075), Ctrl+R (40076), Ctrl+S (40068).
 Die Accelerator-Tabelle wird in der Hauptschleife immer angewendet
 (`TranslateAcceleratorA` in `FUN_00401e00`), die Kürzel gelten also im normalen Spiel.
+Das ist der einzige Aufruf (`0x004021F7`): In Wartestellen (`CGame_Wait` `0x0043F780`) kommt Strg+F…
+nur als gewöhnliches `WM_KEYDOWN` an und bricht die Sequenz **nicht** ab.
 
 Zuordnung der Lautstärke-Setter (aus `FUN_00404db0`, INI `[SOUNDS]`):
 `FUN_00436a20` = Musik (Feld `+0x6C` des Audio-Objekts `0x0047BF10`),

@@ -6,11 +6,13 @@
 // CSzene_Update → Compose → Ausgabe (Szene bei y + 60) → CSzene_DispatchEvents.
 #include <SDL3/SDL.h>
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <array>
 #include <deque>
+#include <exception>
 #include <filesystem>
 #include <fstream>
 #include <map>
@@ -465,7 +467,7 @@ int run(int argc, char** argv) {
     }
     std::unique_ptr<DirFileSystem> common;
     if (!opt.common.empty()) {
-        if (!std::filesystem::is_directory(opt.common)) {
+        if (std::error_code ec; !std::filesystem::is_directory(opt.common, ec)) {
             std::fprintf(stderr, "Common-Ordner %s nicht gefunden\n", opt.common.c_str());
             return 1;
         }
@@ -714,7 +716,7 @@ int run(int argc, char** argv) {
             ctx.save.request = 1;
         } else if (opt.autoLoad) {
             ctx.save.path = ctx.save.dir_ + "SaveGameExit.rah";
-            if (std::filesystem::exists(ctx.save.path)) ctx.save.request = 1;
+            if (std::error_code ec; std::filesystem::exists(ctx.save.path, ec)) ctx.save.request = 1;
         }
     } else if (game) {
         // Prüfstart: RequestLocation, Ausführung im ersten Game_Idle
@@ -736,7 +738,8 @@ int run(int argc, char** argv) {
     std::deque<int> commands;
     g.postCommand = [&commands](int id) { commands.push_back(id); };
     ctx.postQuit = [&quit] { quit = true; };  // PostQuitMessage(0)
-    ctx.leftButtonDown = [] { return (SDL_GetMouseState(nullptr, nullptr) & SDL_BUTTON_LMASK) != 0; };
+    // quit: es werden keine Ereignisse mehr abgeholt, der Tastenzustand bliebe stehen
+    ctx.leftButtonDown = [&quit] { return !quit && (SDL_GetMouseState(nullptr, nullptr) & SDL_BUTTON_LMASK) != 0; };
     auto showScreen = [&] {
         presenter->setFrame(screen.pixels.data(), kScreenW, kScreenH);
         overlay.present();
@@ -806,13 +809,29 @@ int run(int argc, char** argv) {
         std::string err;
         if (!walker->load(opt.walkthrough, &err)) {
             std::fprintf(stderr, "Durchspiel-Skript: %s\n", err.c_str());
-            return 2;
+            walker.reset();  // regulär abbauen: der Ton läuft schon
+            walkRc = 2;
+            quit = true;
+        } else {
+            walker->mouseMove = mouseMove;
+            walker->shot = [&](const std::string& path) { writePpm(screen, path); };
         }
-        walker->mouseMove = mouseMove;
-        walker->shot = [&](const std::string& path) { writePpm(screen, path); };
     }
+    int pumpDepth = 0;
+    // Klicks/Bewegungen neben dem Bild (schwarze Ränder) auf den Rand legen: Im Original endet der
+    // Zeiger im Vollbild dort; negative Koordinaten kommen nie an
+    auto toFrame = [&](float& x, float& y) {
+        presenter->windowToFrame(x, y, &x, &y);
+        x = std::clamp(x, 0.0f, static_cast<float>(kScreenW - 1));
+        y = std::clamp(y, 0.0f, static_cast<float>(kScreenH - 1));
+    };
     ctx.pumpMessage = [&]() -> int {
         if (quit) return GameContext::kQuit;
+        ++pumpDepth;  // > 1: Wartestelle innerhalb einer Nachrichtenbehandlung (z. B. Klick)
+        const struct Leave {
+            int& d;
+            ~Leave() { --d; }
+        } leave{pumpDepth};
         if (walker && walker->takeInput(ctx)) return GameContext::kMessage;
         if (!commands.empty()) {
             ctx.lastCommand = commands.front();
@@ -850,7 +869,9 @@ int run(int argc, char** argv) {
         if (game && ev.type == SDL_EVENT_KEY_DOWN && !ev.key.repeat) {
             const SDL_Keycode k = ev.key.key;
             const int fn = k >= SDLK_F1 && k <= SDLK_F12 ? static_cast<int>(k - SDLK_F1) : -1;
-            if ((ev.key.mod & SDL_KMOD_CTRL) && fn >= 0) {
+            // Nur WinMain übersetzt Kürzel (einziger Aufruf 0x004021F7); CGame_Wait 0x0043F780 und das
+            // Regler-Ziehen verteilen nur → dort gewöhnliches WM_KEYDOWN, das die Wartestelle nicht beendet
+            if ((ev.key.mod & SDL_KMOD_CTRL) && fn >= 0 && g.idleDepth == 0 && pumpDepth == 1) {
                 // Accelerator-Tabelle 110 (CONTROLS.md). TranslateAcceleratorA (WinMain 0x00401E00) ruft die
                 // Fensterprozedur mit WM_COMMAND sofort auf und unterdrückt WM_KEYDOWN: Tastendruck und
                 // Befehl sind eine Nachricht (zählt so auch in den 3 Nachrichten je Warteplatz)
@@ -872,7 +893,7 @@ int run(int argc, char** argv) {
         // DOWN usw. – SDL zählt die Klicks mit (clicks gerade = DBLCLK).
         const bool down = ev.type == SDL_EVENT_MOUSE_BUTTON_DOWN;
         if (down && (ev.button.button == SDL_BUTTON_LEFT || ev.button.button == SDL_BUTTON_RIGHT)) {
-            presenter->windowToFrame(ev.button.x, ev.button.y, &ev.button.x, &ev.button.y);
+            toFrame(ev.button.x, ev.button.y);
             Actor* hero = cs.actor(0);
             if (ev.button.button == SDL_BUTTON_LEFT && ev.button.clicks % 2 == 0 && hero) {
                 hero->setRun();  // WM_LBUTTONDBLCLK: CActor_SetRun, kein Klick
@@ -884,7 +905,7 @@ int run(int argc, char** argv) {
         }
         // WM_MOUSEMOVE → OnMouseMove 0x00402790 → CSzene_MouseMove (MOUSE.md); Zeiger folgen
         if (ev.type == SDL_EVENT_MOUSE_MOTION) {
-            presenter->windowToFrame(ev.motion.x, ev.motion.y, &ev.motion.x, &ev.motion.y);
+            toFrame(ev.motion.x, ev.motion.y);
             mouseMove(static_cast<int>(ev.motion.x), static_cast<int>(ev.motion.y));
         }
         return GameContext::kMessage;
@@ -1043,7 +1064,12 @@ int run(int argc, char** argv) {
 
 int main(int argc, char** argv) {
     rah::platformInit();  // Windows: Konsole des Aufrufers oder Logdatei (platform.hpp)
-    const int rc = run(argc, argv);
+    int rc = 1;
+    try {
+        rc = run(argc, argv);
+    } catch (const std::exception& e) {
+        std::fprintf(stderr, "Unerwarteter Fehler: %s\n", e.what());
+    }
     rah::platformExit(rc);
     return rc;
 }
