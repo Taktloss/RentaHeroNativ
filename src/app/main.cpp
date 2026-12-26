@@ -95,7 +95,7 @@ struct Options {
     bool showHotspots = false;        // Prüfung: Hotspots immer zeigen wie mit Tab (HOTSPOTS.md)
     bool fullscreen = false;
     std::string filter, crt;          // --filter / --crt (sonst launcher.ini)
-    bool deband = false, smoothVideo = false, noIntegerScale = false;
+    bool deband = false, smoothVideo = false, smoothText = false, noIntegerScale = false;
     std::string renderer;             // --renderer sdl: ohne OpenGL (Prüfung des Ersatzwegs)
     std::string shot;                 // --shot <datei.bmp>: Fensterbild (mit Filter) am Ende
     std::vector<std::pair<int, std::string>> sdlKeysAt;  // --sdl-key-at <bild> alt+f: SDL-Taste einspeisen
@@ -117,7 +117,7 @@ void usage() {
                  "          [--load <spielstand.rah>] [--skip-intro] [--fix-walk-jump] [--fix-monastery-load] [--show-hotspots] [--fullscreen]\n"
                  "          [--timer-thread <main|original>]\n"
                  "          [--filter <original|smooth|sharp|fsr|xbr|xbrz|hq2x|hq4x|scalefx>] [--crt <off|lottes|geom>]\n"
-                 "          [--deband] [--smooth-video] [--no-integer-scale] [--renderer <gl|sdl>] [--shot <fenster.bmp>] [--sdl-key-at <bild> <alt+f>]\n"
+                 "          [--deband] [--smooth-video] [--smooth-text] [--no-integer-scale] [--renderer <gl|sdl>] [--shot <fenster.bmp>] [--sdl-key-at <bild> <alt+f>]\n"
                  "Ohne Argumente: Startmenü (Datenquelle, Spielstände, Optionen; docs/LAUNCHER.md)\n");
 }
 
@@ -180,6 +180,10 @@ bool parse(int argc, char** argv, Options& o) {
         }
         if (a == "--smooth-video") {
             o.smoothVideo = true;
+            continue;
+        }
+        if (a == "--smooth-text") {
+            o.smoothText = true;
             continue;
         }
         if (a == "--deband") {
@@ -360,6 +364,7 @@ int run(int argc, char** argv) {
         if (!opt.crt.empty()) ls.display.crt = opt.crt;
         if (opt.deband) ls.display.deband = true;
         if (opt.smoothVideo) ls.display.smoothVideo = true;
+        if (opt.smoothText) ls.display.smoothText = true;
         if (opt.noIntegerScale) ls.display.integerScale = false;
         ls.fullscreen = opt.fullscreen;
     }
@@ -549,8 +554,9 @@ int run(int argc, char** argv) {
     };
     // Renderer-Slot 0 (Szenenrechteck → Bildschirm) und Statustext (0x0043E600) direkt auf den Bildschirm
     g.outputSceneRect = [&](const Rect& r) { present(surf, r, screen); };
+    StatusTextTracker statusTracker;  // zeichnet wie das Original, merkt sich die Pixel (Option --smooth-text)
     g.drawStatusText = [&](const Rect& r, const std::string& t) {
-        if (statusFont.isOpen()) drawTextWordBreak(statusFont, screen, r, t, 0xFFFF);
+        if (statusFont.isOpen()) statusTracker.draw(statusFont, screen, r, t);
     };
     // Ton: DirectSound (Primärpuffer 22 050 Hz, 16 Bit, Stereo) → Mischer → SDL-Audiostrom
     struct AudioSink {
@@ -767,11 +773,21 @@ int run(int argc, char** argv) {
     ctx.postQuit = [&quit] { quit = true; };  // PostQuitMessage(0)
     // quit: es werden keine Ereignisse mehr abgeholt, der Tastenzustand bliebe stehen
     ctx.leftButtonDown = [&quit] { return !quit && (SDL_GetMouseState(nullptr, nullptr) & SDL_BUTTON_LMASK) != 0; };
+    Surface565 shown(kScreenW, kScreenH);
+    auto setFrame = [&] {
+        const bool crisp = overlay.smoothText() && statusTracker.visible(screen);
+        if (crisp) {  // Port-Option: Text erst nach dem Vergrößern zeichnen
+            shown.pixels = screen.pixels;
+            statusTracker.erase(shown);
+        }
+        overlay.setStatusText(crisp ? &statusTracker : nullptr);
+        presenter->setFrame((crisp ? shown : screen).pixels.data(), kScreenW, kScreenH);
+    };
     auto showScreen = [&] {
         // Prüfläufe mit vorgespulter Uhr und verstecktem Fenster: niemand sieht das Bild, die
         // Übergabe an die Grafikkarte bremst nur (`shot`/--dump lesen `screen`, --shot stellt selbst dar)
         if (opt.hidden && opt.virtualClock > 0) return;
-        presenter->setFrame(screen.pixels.data(), kScreenW, kScreenH);
+        setFrame();
         overlay.present();
     };
     // MessageBoxA(hWnd, text, titel, MB_YESNO) als System-Dialog (Entscheidung Nutzer)
@@ -1084,8 +1100,9 @@ int run(int argc, char** argv) {
     if (!opt.dump.empty()) writePpm(screen, opt.dump);
     if (!opt.shot.empty()) {
         // Fensterbild mit Bildfilter (Prüfung der Darstellung, FILTERS.md)
-        presenter->setFrame(screen.pixels.data(), kScreenW, kScreenH);
+        setFrame();
         SDL_Surface* grab = nullptr;
+        overlay.present();  // legt die Lage des Bildes im Fenster fest (für Text und Hotspots darüber)
         overlay.present(&grab);
         if (grab) {
             SDL_SaveBMP(grab, opt.shot.c_str());

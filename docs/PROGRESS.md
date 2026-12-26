@@ -489,5 +489,7 @@
   sekundenlang an (Vergleich ohne statt mit Vorzeichen). Namensdialog und Regler ohne Tongerät angeglichen.
 - 2026-12-26: Port-Option `--smooth-video` / `SmoothVideo` / Alt+V (Standard aus): Blockkanten der Videos
   glätten (VIDEO.md). 640×180-Zeilenverdopplung geprüft: kein Video nutzt sie, nicht portiert.
+- 2026-12-26: Port-Option `--smooth-text` / `SmoothText` / Alt+T (Standard aus): Untertitel in Fensterauflösung
+  (FILTERS.md). **Behoben:** Alt+V war in v0.1.5 nicht in der Tastenabfrage und wirkte nicht.
 - Nächste Schritte: Startmenü und Windows-Build auf echtem Windows 10/11 testen (Nutzer);
   Spielmenü im Fenster prüfen (Regler ziehen, Namenseingabe).

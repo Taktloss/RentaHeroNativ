@@ -13,6 +13,8 @@
 #include "app/launchersettings.hpp"
 #include "app/present/presenter.hpp"
 
+#include "render/statustext.hpp"
+
 namespace rah {
 
 // ImGui-Kontext, Stil und Schrift (System-Arial) für das Fenster; danach presenter.imguiInit()
@@ -47,6 +49,10 @@ public:
     void setHotspotSource(std::function<std::vector<HotspotView>()> f) { hotspotSrc_ = std::move(f); }
     void forceHotspots(bool on) { forceHotspots_ = on; }
     bool smoothVideo() const { return s_.display.smoothVideo; }
+    // Untertitel glatt zeichnen? Nicht mit CRT, dort gehört der Text ins Röhrenbild
+    bool smoothText() const { return s_.display.smoothText && s_.display.crt == "off"; }
+    // Untertitel für die nächste Ausgabe (nullptr: keiner)
+    void setStatusText(const StatusTextTracker* t) { status_ = t; }
 
 private:
     void changed(const std::string& label);
@@ -59,6 +65,8 @@ private:
     bool open_ = false;
     std::string toast_;
     std::uint64_t toastUntil_ = 0;
+    void drawStatusText();
+    const StatusTextTracker* status_ = nullptr;
     void drawHotspots(const std::vector<HotspotView>& hs);
     std::function<std::vector<HotspotView>()> hotspotSrc_;
     bool hotspots_ = false, forceHotspots_ = false;

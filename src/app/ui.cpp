@@ -130,6 +130,9 @@ bool displayControls(DisplaySettings& d, bool filtersAvailable, bool* fullscreen
     changed |= ImGui::Checkbox("Videos glätten (Blockkanten)", &d.smoothVideo);
     ImGui::SetItemTooltip("Port-Option: mildert die 4×4-Blöcke der stark komprimierten Videos.\n"
                           "Wirkt nur auf Videos, ab dem nächsten Videobild. Aus = wie im Original.");
+    changed |= ImGui::Checkbox("Glatte Untertitel", &d.smoothText);
+    ImGui::SetItemTooltip("Port-Option: zeichnet Untertitel in Fensterauflösung statt in 640×480.\n"
+                          "Nicht mit CRT. Aus = wie im Original.");
     if (ImGui::RadioButton("Ganzzahlig skalieren", d.integerScale)) {
         changed |= !d.integerScale;
         d.integerScale = true;
@@ -173,7 +176,7 @@ bool GameOverlay::handleEvent(const SDL_Event& ev) {
     if (ev.type == SDL_EVENT_WINDOW_FOCUS_LOST) hotspots_ = false;
     if (ev.type == SDL_EVENT_KEY_DOWN && (ev.key.mod & SDL_KMOD_ALT) && !(ev.key.mod & SDL_KMOD_CTRL)) {
         const SDL_Keycode k = ev.key.key;
-        if (k == SDLK_F || k == SDLK_C || k == SDLK_D || k == SDLK_I || k == SDLK_O || k == SDLK_RETURN || k == SDLK_KP_ENTER) {
+        if (k == SDLK_F || k == SDLK_C || k == SDLK_D || k == SDLK_V || k == SDLK_T || k == SDLK_I || k == SDLK_O || k == SDLK_RETURN || k == SDLK_KP_ENTER) {
             if (ev.key.repeat) return true;
             DisplaySettings& d = s_.display;
             if (k == SDLK_F) {
@@ -191,6 +194,9 @@ bool GameOverlay::handleEvent(const SDL_Event& ev) {
             } else if (k == SDLK_V) {
                 d.smoothVideo = !d.smoothVideo;
                 changed(std::string("Videos glätten ") + (d.smoothVideo ? "an" : "aus"));
+            } else if (k == SDLK_T) {
+                d.smoothText = !d.smoothText;
+                changed(std::string("Glatte Untertitel ") + (d.smoothText ? "an" : "aus"));
             } else if (k == SDLK_I) {
                 d.integerScale = !d.integerScale;
                 changed(d.integerScale ? "Ganzzahlig skalieren" : "Fenster füllen (4:3)");
@@ -253,17 +259,40 @@ void GameOverlay::drawHotspots(const std::vector<HotspotView>& hs) {
     }
 }
 
+void GameOverlay::drawStatusText() {
+    float ax = 0, ay = 0, bx = 0, by = 0;
+    p_.windowToFrame(0, 0, &ax, &ay);
+    p_.windowToFrame(100, 100, &bx, &by);
+    if (bx == ax || by == ay) return;
+    const float kx = 100.0f / (bx - ax), ky = 100.0f / (by - ay);
+    // Umbruch, Zeilenhöhe und Mitte wie im Spielbild; 1,025: GDI rundet die Schrift auf ganze Pixel (11 statt 10,7)
+    const Rect& r = status_->rect();
+    const float size = static_cast<float>(status_->lineHeight()) * 1.025f * ky;
+    ImFont* font = ImGui::GetFont();
+    ImDrawList* dl = ImGui::GetBackgroundDrawList();
+    float y = static_cast<float>(r.top);
+    for (const std::string& line : status_->lines()) {
+        if (y >= static_cast<float>(r.bottom)) break;
+        const std::string t = cp1252ToUtf8(line);
+        const float w = font->CalcTextSizeA(size, 1e9f, 0.0f, t.c_str()).x;
+        const float cx = (static_cast<float>(r.left + r.right) * 0.5f - ax) * kx;
+        dl->AddText(font, size, ImVec2(cx - w * 0.5f, (y - ay) * ky), IM_COL32_WHITE, t.c_str());
+        y += static_cast<float>(status_->lineHeight());
+    }
+}
+
 void GameOverlay::present(SDL_Surface** grab) {
     const bool showToast = !toast_.empty() && SDL_GetTicks() < toastUntil_;
     if (!showToast) toast_.clear();
     const bool showHot = (forceHotspots_ || (hotspots_ && s_.hotspotKey)) && hotspotSrc_;
-    if (!open_ && !showToast && !showHot) {
+    if (!open_ && !showToast && !showHot && !status_) {
         p_.present(false, grab);
         return;
     }
     p_.imguiNewFrame();
     ImGui::NewFrame();
     const ImGuiViewport* vp = ImGui::GetMainViewport();
+    if (status_) drawStatusText();
     if (showHot) drawHotspots(hotspotSrc_());
     if (showToast) {
         ImGui::SetNextWindowPos(ImVec2(vp->WorkPos.x + 12, vp->WorkPos.y + 12));
@@ -291,7 +320,8 @@ void GameOverlay::present(SDL_Surface** grab) {
             }
             ImGui::Separator();
             ImGui::TextDisabled("Alt+F Filter (Umschalt: zurück) · Alt+C CRT · Alt+D Entbänderung\n"
-                                "Alt+V Videos glätten · Alt+I Skalierung · Alt+Enter Vollbild · Esc/Alt+O schließen");
+                                "Alt+V Videos glätten · Alt+T Glatte Untertitel\n"
+                                "Alt+I Skalierung · Alt+Enter Vollbild · Esc/Alt+O schließen");
             ImGui::PushTextWrapPos(ImGui::GetFontSize() * 34);
             ImGui::TextDisabled("%s", p_.info().c_str());
             ImGui::PopTextWrapPos();

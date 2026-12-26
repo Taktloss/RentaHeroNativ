@@ -56,6 +56,7 @@ bool loadLauncherSettings(const std::filesystem::path& file, LauncherSettings& s
     s.display.crt = ini.getString(kSection, "Crt", "off");
     s.display.deband = ini.getInt(kSection, "Deband", 0) != 0;
     s.display.smoothVideo = ini.getInt(kSection, "SmoothVideo", 0) != 0;
+    s.display.smoothText = ini.getInt(kSection, "SmoothText", 0) != 0;
     s.display.integerScale = ini.getInt(kSection, "IntegerScale", 1) != 0;
     if (!findFilter(scalerFilters(), s.display.filter)) s.display.filter = "original";
     if (!findFilter(crtFilters(), s.display.crt)) s.display.crt = "off";
@@ -88,6 +89,7 @@ bool saveLauncherSettings(const std::filesystem::path& file, const LauncherSetti
         << "Crt=" << s.display.crt << '\n'
         << "Deband=" << int(s.display.deband) << '\n'
         << "SmoothVideo=" << int(s.display.smoothVideo) << '\n'
+        << "SmoothText=" << int(s.display.smoothText) << '\n'
         << "IntegerScale=" << int(s.display.integerScale) << '\n';
     return static_cast<bool>(out);
 }
@@ -101,6 +103,7 @@ void mergeDisplayChanges(LauncherSettings& stored, const LauncherSettings& befor
     take(stored.display.crt, before.display.crt, now.display.crt);
     take(stored.display.deband, before.display.deband, now.display.deband);
     take(stored.display.smoothVideo, before.display.smoothVideo, now.display.smoothVideo);
+    take(stored.display.smoothText, before.display.smoothText, now.display.smoothText);
     take(stored.display.integerScale, before.display.integerScale, now.display.integerScale);
 }
 
